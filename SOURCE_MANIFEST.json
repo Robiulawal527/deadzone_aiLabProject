@@ -120,8 +120,8 @@
     },
     {
       "path": "components/game/GameController.tsx",
-      "bytes": 19331,
-      "sha256": "356e63cb09df99c275dd56343a4111834eca4483cb6ea6ff5a4c4e875c81c012"
+      "bytes": 19776,
+      "sha256": "770f1a244edfdc188f77ca14f73a44dd48e605b4f512328e646c7221f4e9ad53"
     },
     {
       "path": "components/game/GraphicsFallback.tsx",
@@ -230,8 +230,13 @@
     },
     {
       "path": "docs/ZOMBIE_PURSUIT.md",
-      "bytes": 3844,
-      "sha256": "5cd7223c64b66973ea59d7cdd2f0ce6646fa622f7a219ab3518359d6abe6e04f"
+      "bytes": 4149,
+      "sha256": "a9e4f1f81f722b48506e5df6940eeace1cfe68753b6b918683a91501e3129165"
+    },
+    {
+      "path": "docs/ZOMBIE_PURSUIT_BN.md",
+      "bytes": 24591,
+      "sha256": "0f96015878c93658b51ef434acef1c96124285069932a6cb6d6a53b8657f6b49"
     },
     {
       "path": "docs/code-walkthrough/README.md",
@@ -305,8 +310,8 @@
     },
     {
       "path": "docs/code-walkthrough/components__game__GameController.tsx.annotated.txt",
-      "bytes": 70900,
-      "sha256": "59213ce111e3d45e3c617d0f7243002da4d0606fa88dbdbad0641521becf64aa"
+      "bytes": 71330,
+      "sha256": "c4960b6af82df9198be56de24519c78fc1eb16ed5de7622c8ae4b715dfe7ccac"
     },
     {
       "path": "docs/code-walkthrough/components__game__GraphicsFallback.tsx.annotated.txt",
@@ -360,8 +365,8 @@
     },
     {
       "path": "docs/code-walkthrough/lib__zombie-pursuit.ts.annotated.txt",
-      "bytes": 13718,
-      "sha256": "ccee3c983d0210ad43cb830bdc7a2e894f03129f98c5e20e1472d884baa3f7b2"
+      "bytes": 17942,
+      "sha256": "5b3831dd22708a47a09cd55f923caccced351947ab96058a6d99d6a432415163"
     },
     {
       "path": "docs/code-walkthrough/public__ai-worker.js.annotated.txt",
@@ -485,8 +490,8 @@
     },
     {
       "path": "lib/zombie-pursuit.ts",
-      "bytes": 2176,
-      "sha256": "b08210a124306f18a0d4786e035f6545ffb272f56ee3ff25352f6acbe83b9e38"
+      "bytes": 7828,
+      "sha256": "eab2d48bb2549d090bb65d5b65e42a0903e4eaeeacf93d31fb3a2ea483ebcece"
     },
     {
       "path": "next-env.d.ts",
@@ -832,6 +837,7 @@
     "base_commit": "7db521fcbf59b7857e495dff6aa700d7b35e382b",
     "module": "lib/zombie-pursuit.ts",
     "walkthrough": "docs/ZOMBIE_PURSUIT.md",
-    "notes": "Existing zombie-to-player behavior extracted into testable endpoint and route-application helpers; search remains in shared Python."
+    "notes": "Existing zombie-to-player behavior extracted into testable endpoint and route-application helpers; search remains in shared Python.",
+    "bangla_walkthrough": "docs/ZOMBIE_PURSUIT_BN.md"
   }
 }

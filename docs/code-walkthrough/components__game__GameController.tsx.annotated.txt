@@ -1,5 +1,5 @@
 SOURCE: components/game/GameController.tsx
-SHA256: 356e63cb09df99c275dd56343a4111834eca4483cb6ea6ff5a4c4e875c81c012
+SHA256: 770f1a244edfdc188f77ca14f73a44dd48e605b4f512328e646c7221f4e9ad53
 PURPOSE: browser input, camera, staggered Python AI and the simulation loop
 STUDY COPY ONLY — open the original source to run or edit the project.
 
@@ -193,12 +193,12 @@ STUDY COPY ONLY — open the original source to run or edit the project.
 0188 |       planning.current = true;                                                                       | EXPLANATION: Set the displayed field or configuration value used by browser input, camera, staggered Python AI and the simulation loop.
 0189 |       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.        | EXPLANATION: Stagger requests instead of searching every frame.
 0190 |       const runId = state.runId; // Associate this response with one mission instance.               | EXPLANATION: Associate this response with one mission instance.
-0191 |       const batch = createPursuitBatch(state.zombies, cell(state.x, state.z));                       | EXPLANATION: Create the named local value or reference for browser input, camera, staggered Python AI and the simulation loop.
-0192 |       paths(grid, batch.requests, state.algorithm)                                                   | EXPLANATION: Call the displayed object's method as part of browser input, camera, staggered Python AI and the simulation loop.
+0191 |       const batch = createPursuitBatch(state.zombies, cell(state.x, state.z)); // প্রতিটি জম্বির শুরু থেকে খেলোয়াড়ের বর্তমান ঘরকে লক্ষ্য ধরে অনুরোধ বানাই। | EXPLANATION: প্রতিটি জম্বির শুরু থেকে খেলোয়াড়ের বর্তমান ঘরকে লক্ষ্য ধরে অনুরোধ বানাই।
+0192 |       paths(grid, batch.requests, state.algorithm) // নির্বাচিত অ্যালগরিদম দিয়ে Python-কে পথ বের করতে বলি। | EXPLANATION: নির্বাচিত অ্যালগরিদম দিয়ে Python-কে পথ বের করতে বলি।
 0193 |         .then((results) => {                                                                         | EXPLANATION: Set the displayed field or configuration value used by browser input, camera, staggered Python AI and the simulation loop.
 0194 |           const current = useGame.getState(); // The player may have restarted while Python was working. | EXPLANATION: The player may have restarted while Python was working.
 0195 |           if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run. | EXPLANATION: Reject responses for an old scene or run.
-0196 |           applyPursuitResults(batch, current.zombies, results);                                      | EXPLANATION: Call the displayed object's method as part of browser input, camera, staggered Python AI and the simulation loop.
+0196 |           applyPursuitResults(batch, current.zombies, results); // ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই। | EXPLANATION: ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই।
 0197 |           current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state. | EXPLANATION: The briefing can now offer an honest ready state.
 0198 |         })                                                                                           | EXPLANATION: Continue the surrounding browser input, camera, staggered Python AI and the simulation loop definition; read this line together with its enclosing function.
 0199 |         .catch(() => {                                                                               | EXPLANATION: Set the displayed field or configuration value used by browser input, camera, staggered Python AI and the simulation loop.

@@ -1,5 +1,7 @@
 # Zombie-to-player pursuit
 
+বাংলায় শিখতে [প্রতিটি লাইনের সহজ ব্যাখ্যা](ZOMBIE_PURSUIT_BN.md) পড়ুন। `lib/zombie-pursuit.ts`-এর গুরুত্বপূর্ণ লাইনগুলোতেও বাংলা মন্তব্য আছে।
+
 Start with `lib/zombie-pursuit.ts`. This module extracts the existing pursuit behavior into small functions that can be read and tested without React or Three.js. The underlying search algorithms remain in the shared `public/python/ai.py`; this change does not introduce a JavaScript search implementation.
 
 ## The three steps

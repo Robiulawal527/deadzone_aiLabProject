@@ -188,12 +188,12 @@ export default function GameController() {
       planning.current = true;
       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.
       const runId = state.runId; // Associate this response with one mission instance.
-      const batch = createPursuitBatch(state.zombies, cell(state.x, state.z));
-      paths(grid, batch.requests, state.algorithm)
+      const batch = createPursuitBatch(state.zombies, cell(state.x, state.z)); // প্রতিটি জম্বির শুরু থেকে খেলোয়াড়ের বর্তমান ঘরকে লক্ষ্য ধরে অনুরোধ বানাই।
+      paths(grid, batch.requests, state.algorithm) // নির্বাচিত অ্যালগরিদম দিয়ে Python-কে পথ বের করতে বলি।
         .then((results) => {
           const current = useGame.getState(); // The player may have restarted while Python was working.
           if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
-          applyPursuitResults(batch, current.zombies, results);
+          applyPursuitResults(batch, current.zombies, results); // ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই।
           current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
         })
         .catch(() => {

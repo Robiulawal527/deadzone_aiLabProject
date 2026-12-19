@@ -316,6 +316,74 @@ function clearLine(fromX: number, fromZ: number, toX: number, toZ: number): bool
   return true; // No sampled point lies inside a blocked cell.
 }
 
+const ZOMBIE_MIN_DISTANCE = 0.9; // Keep approximately 0.9 metres between zombie centres.
+
+function resolveZombieCollisions(zombies: Zombie[]): void {
+  const passes = 3; // Repeat to reduce overlap in crowded groups.
+
+  for (let pass = 0; pass < passes; pass++) {
+    for (let i = 0; i < zombies.length; i++) {
+      for (let j = i + 1; j < zombies.length; j++) {
+        const a = zombies[i];
+        const b = zombies[j];
+
+        let dx = b.x - a.x;
+        let dz = b.z - a.z;
+        let distance = Math.hypot(dx, dz);
+
+        if (distance >= ZOMBIE_MIN_DISTANCE) continue;
+
+        // Give exactly overlapping zombies a deterministic separation direction.
+        if (distance < 0.0001) {
+          const angle = ((a.id * 31 + b.id * 17) % 360) * Math.PI / 180;
+          dx = Math.cos(angle);
+          dz = Math.sin(angle);
+          distance = 1;
+        } else {
+          dx /= distance;
+          dz /= distance;
+        }
+
+        const overlap = ZOMBIE_MIN_DISTANCE - distance;
+        const push = overlap / 2 + 0.001;
+
+        const ax = a.x - dx * push;
+        const az = a.z - dz * push;
+        const bx = b.x + dx * push;
+        const bz = b.z + dz * push;
+
+        const canMoveA = walkable(ax, az);
+        const canMoveB = walkable(bx, bz);
+
+        if (canMoveA && canMoveB) {
+          a.x = ax;
+          a.z = az;
+          b.x = bx;
+          b.z = bz;
+        } else if (canMoveA) {
+          // If B is blocked by a wall, let A take the full separation.
+          const fullX = a.x - dx * overlap;
+          const fullZ = a.z - dz * overlap;
+
+          if (walkable(fullX, fullZ)) {
+            a.x = fullX;
+            a.z = fullZ;
+          }
+        } else if (canMoveB) {
+          const fullX = b.x + dx * overlap;
+          const fullZ = b.z + dz * overlap;
+
+          if (walkable(fullX, fullZ)) {
+            b.x = fullX;
+            b.z = fullZ;
+          }
+        }
+      }
+    }
+  }
+}
+
+
 function rayBox(
   origin: number[],
   direction: number[],
@@ -378,6 +446,7 @@ export function shoot(
   }
   for (const zombie of s.zombies) {
     // Test all living agents against the already wall-limited ray.
+
     if (zombie.health <= 0) continue; // Defensive guard against awarding a second kill for a dead object.
     const distance = rayBox(
       origin,
@@ -663,6 +732,7 @@ export function tick(
       }; // Draw the same brief incoming line the player sees for their own shot.
     }
   }
+   resolveZombieCollisions(s.zombies);
   if (s.health <= 0) {
     s.phase = "defeat";
     return;

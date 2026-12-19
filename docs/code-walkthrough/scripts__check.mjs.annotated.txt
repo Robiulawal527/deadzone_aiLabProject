@@ -1,5 +1,5 @@
 SOURCE: scripts/check.mjs
-SHA256: c2b61b72eb9163c6fffe5ae73d0881d9173e157166a6e2bb145001739263d653
+SHA256: 6a587b887f06441c57184fe53803bd00f2f01ae230bbc2cc9c7a7842e2651e77
 PURPOSE: the check module
 STUDY COPY ONLY — open the original source to run or edit the project.
 
@@ -8,18 +8,19 @@ STUDY COPY ONLY — open the original source to run or edit the project.
 0003 | const tasks = [                                                                                      | EXPLANATION: Create the named local value or reference for the check module.
 0004 |   ["pnpm", ["typecheck"]],                                                                           | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
 0005 |   ["node", ["--experimental-strip-types", "tests/navigation.test.mjs"]],                             | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0006 |   ["node", ["--experimental-strip-types", "tests/gameplay.test.mjs"]],                               | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0007 |   ["node", ["--experimental-strip-types", "tests/ai-worker.test.mjs"]],                              | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0008 |   ["node", ["--experimental-strip-types", "tests/persistence.test.mjs"]],                            | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0009 |   ["node", ["--experimental-strip-types", "tests/rewards.test.mjs"]],                                | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0010 |   ["node", ["--experimental-strip-types", "tests/audio.test.mjs"]],                                  | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0011 | ]; // Keep the release checks explicit and viva-friendly.                                            | EXPLANATION: Keep the release checks explicit and viva-friendly.
-0012 | for (const [command, args] of tasks) {                                                               | EXPLANATION: Repeat the following operation over the displayed items or while the condition remains true.
-0013 |   console.log(`\nChecking: ${command} ${args.join(" ")}`); // Tell a developer which check is currently running. | EXPLANATION: Tell a developer which check is currently running.
-0014 |   const result = spawnSync(command, args, {                                                          | EXPLANATION: Create the named local value or reference for the check module.
-0015 |     stdio: "inherit",                                                                                | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
-0016 |     shell: process.platform === "win32",                                                             | EXPLANATION: Set the displayed field or configuration value used by the check module.
-0017 |   }); // Show actual command output on macOS or Windows.                                             | EXPLANATION: Show actual command output on macOS or Windows.
-0018 |   if (result.status !== 0) process.exit(result.status || 1); // A failure must remain a failure in CI and local use. | EXPLANATION: A failure must remain a failure in CI and local use.
-0019 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
-0020 | console.log("All TypeScript and browser-game logic checks passed."); // Print success only after every task completes. | EXPLANATION: Print success only after every task completes.
+0006 |   ["node", ["--experimental-strip-types", "tests/zombie-pursuit.test.mjs"]],                         | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0007 |   ["node", ["--experimental-strip-types", "tests/gameplay.test.mjs"]],                               | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0008 |   ["node", ["--experimental-strip-types", "tests/ai-worker.test.mjs"]],                              | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0009 |   ["node", ["--experimental-strip-types", "tests/persistence.test.mjs"]],                            | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0010 |   ["node", ["--experimental-strip-types", "tests/rewards.test.mjs"]],                                | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0011 |   ["node", ["--experimental-strip-types", "tests/audio.test.mjs"]],                                  | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0012 | ]; // Keep the release checks explicit and viva-friendly.                                            | EXPLANATION: Keep the release checks explicit and viva-friendly.
+0013 | for (const [command, args] of tasks) {                                                               | EXPLANATION: Repeat the following operation over the displayed items or while the condition remains true.
+0014 |   console.log(`\nChecking: ${command} ${args.join(" ")}`); // Tell a developer which check is currently running. | EXPLANATION: Tell a developer which check is currently running.
+0015 |   const result = spawnSync(command, args, {                                                          | EXPLANATION: Create the named local value or reference for the check module.
+0016 |     stdio: "inherit",                                                                                | EXPLANATION: Continue the surrounding the check module definition; read this line together with its enclosing function.
+0017 |     shell: process.platform === "win32",                                                             | EXPLANATION: Set the displayed field or configuration value used by the check module.
+0018 |   }); // Show actual command output on macOS or Windows.                                             | EXPLANATION: Show actual command output on macOS or Windows.
+0019 |   if (result.status !== 0) process.exit(result.status || 1); // A failure must remain a failure in CI and local use. | EXPLANATION: A failure must remain a failure in CI and local use.
+0020 | }                                                                                                    | EXPLANATION: Close or group the surrounding block, call, array or rendered fragment; no separate algorithm is added.
+0021 | console.log("All TypeScript and browser-game logic checks passed."); // Print success only after every task completes. | EXPLANATION: Print success only after every task completes.

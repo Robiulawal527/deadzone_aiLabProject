@@ -23,7 +23,7 @@ Regenerate with `python3 scripts/generate_study_guide.py` after changing source.
 | `components/World.tsx` | 673 | [components__World.tsx.annotated.txt](components__World.tsx.annotated.txt) |
 | `components/game/AudioDirector.tsx` | 182 | [components__game__AudioDirector.tsx.annotated.txt](components__game__AudioDirector.tsx.annotated.txt) |
 | `components/game/CombatEffects.tsx` | 74 | [components__game__CombatEffects.tsx.annotated.txt](components__game__CombatEffects.tsx.annotated.txt) |
-| `components/game/GameController.tsx` | 339 | [components__game__GameController.tsx.annotated.txt](components__game__GameController.tsx.annotated.txt) |
+| `components/game/GameController.tsx` | 324 | [components__game__GameController.tsx.annotated.txt](components__game__GameController.tsx.annotated.txt) |
 | `components/game/GraphicsFallback.tsx` | 36 | [components__game__GraphicsFallback.tsx.annotated.txt](components__game__GraphicsFallback.tsx.annotated.txt) |
 | `components/ui/AlgorithmArena.tsx` | 346 | [components__ui__AlgorithmArena.tsx.annotated.txt](components__ui__AlgorithmArena.tsx.annotated.txt) |
 | `components/ui/PerformanceDashboard.tsx` | 373 | [components__ui__PerformanceDashboard.tsx.annotated.txt](components__ui__PerformanceDashboard.tsx.annotated.txt) |
@@ -34,12 +34,13 @@ Regenerate with `python3 scripts/generate_study_guide.py` after changing source.
 | `lib/simulation.ts` | 685 | [lib__simulation.ts.annotated.txt](lib__simulation.ts.annotated.txt) |
 | `lib/store.ts` | 58 | [lib__store.ts.annotated.txt](lib__store.ts.annotated.txt) |
 | `lib/world.ts` | 75 | [lib__world.ts.annotated.txt](lib__world.ts.annotated.txt) |
+| `lib/zombie-pursuit.ts` | 61 | [lib__zombie-pursuit.ts.annotated.txt](lib__zombie-pursuit.ts.annotated.txt) |
 | `public/ai-worker.js` | 45 | [public__ai-worker.js.annotated.txt](public__ai-worker.js.annotated.txt) |
 | `public/python/ai.py` | 154 | [public__python__ai.py.annotated.txt](public__python__ai.py.annotated.txt) |
 | `python/advanced.py` | 172 | [python__advanced.py.annotated.txt](python__advanced.py.annotated.txt) |
 | `python/ml.py` | 132 | [python__ml.py.annotated.txt](python__ml.py.annotated.txt) |
-| `scripts/check.mjs` | 20 | [scripts__check.mjs.annotated.txt](scripts__check.mjs.annotated.txt) |
-| `scripts/generate_study_guide.py` | 106 | [scripts__generate_study_guide.py.annotated.txt](scripts__generate_study_guide.py.annotated.txt) |
+| `scripts/check.mjs` | 21 | [scripts__check.mjs.annotated.txt](scripts__check.mjs.annotated.txt) |
+| `scripts/generate_study_guide.py` | 107 | [scripts__generate_study_guide.py.annotated.txt](scripts__generate_study_guide.py.annotated.txt) |
 | `scripts/package_release.py` | 24 | [scripts__package_release.py.annotated.txt](scripts__package_release.py.annotated.txt) |
 | `scripts/serve.mjs` | 64 | [scripts__serve.mjs.annotated.txt](scripts__serve.mjs.annotated.txt) |
 | `tests/ai-worker.test.mjs` | 96 | [tests__ai-worker.test.mjs.annotated.txt](tests__ai-worker.test.mjs.annotated.txt) |
@@ -51,3 +52,4 @@ Regenerate with `python3 scripts/generate_study_guide.py` after changing source.
 | `tests/server.test.mjs` | 51 | [tests__server.test.mjs.annotated.txt](tests__server.test.mjs.annotated.txt) |
 | `tests/test_extensions.py` | 93 | [tests__test_extensions.py.annotated.txt](tests__test_extensions.py.annotated.txt) |
 | `tests/test_search.py` | 116 | [tests__test_search.py.annotated.txt](tests__test_search.py.annotated.txt) |
+| `tests/zombie-pursuit.test.mjs` | 158 | [tests__zombie-pursuit.test.mjs.annotated.txt](tests__zombie-pursuit.test.mjs.annotated.txt) |

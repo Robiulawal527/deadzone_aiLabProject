@@ -4,6 +4,11 @@ import { useFrame, useThree } from "@react-three/fiber"; // The controller share
 import { useGame } from "@/lib/store"; // Zustand holds the current mission and menu state.
 import { grid, cell, evacuation } from "@/lib/world"; // Both physics and Python search use this same grid.
 import { paths } from "@/lib/ai"; // Search stays in Python; this function only sends asynchronous messages.
+import {
+  applyPursuitResults,
+  createPursuitBatch,
+  ZOMBIE_REPLAN_INTERVAL,
+} from "@/lib/zombie-pursuit"; // Keep zombie-to-player endpoint and result rules readable outside the renderer.
 import { interact, reload, shoot, tick } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
 import { weaponSound } from "@/lib/audio"; // Audio is optional and procedurally synthesized.
 import { appendGameplay, completeGameplay } from "@/lib/persistence"; // Consent and session ownership govern local data.
@@ -177,38 +182,18 @@ export default function GameController() {
     } // Menus never advance a mission.
     if (
       !planning.current &&
-      (lastPlan.current < 0 || state.elapsed - lastPlan.current >= 0.85)
+      (lastPlan.current < 0 ||
+        state.elapsed - lastPlan.current >= ZOMBIE_REPLAN_INTERVAL)
     ) {
       planning.current = true;
       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.
       const runId = state.runId; // Associate this response with one mission instance.
-      const agents = state.zombies.slice(); // Remember the agents belonging to the requested batch.
-      const starts = agents.map(
-        (zombie) => zombie.path[zombie.step] || cell(zombie.x, zombie.z),
-      ); // Finish the current cardinal segment before rerouting.
-      paths(
-        grid,
-        agents.map((_, index) => ({
-          start: starts[index],
-          goal: cell(state.x, state.z),
-        })),
-        state.algorithm,
-      )
+      const batch = createPursuitBatch(state.zombies, cell(state.x, state.z));
+      paths(grid, batch.requests, state.algorithm)
         .then((results) => {
           const current = useGame.getState(); // The player may have restarted while Python was working.
           if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
-          agents.forEach((zombie, index) => {
-            if (!current.zombies.includes(zombie)) return; // A killed agent must not be resurrected by a response.
-            const currentWaypoint =
-              zombie.path[zombie.step] || cell(zombie.x, zombie.z); // A slow batch must not send an agent backwards to an already passed cell.
-            if (
-              currentWaypoint[0] !== starts[index][0] ||
-              currentWaypoint[1] !== starts[index][1]
-            )
-              return; // The next batch will replan from its current segment.
-            zombie.path = results[index].path;
-            zombie.step = 0; // Follow the Python route from the next cell centre.
-          });
+          applyPursuitResults(batch, current.zombies, results);
           current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
         })
         .catch(() => {

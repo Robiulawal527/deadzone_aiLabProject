@@ -100,6 +100,7 @@ For notebooks, install `requirements-notebook.txt` into the same environment, th
 | `components/game/GameController.tsx` | Input, camera and AI coordination |
 | `lib/simulation.ts` | Movement, combat, waves, extraction and rewards |
 | `lib/world.ts` | Shared grid, terrain and collision |
+| `lib/zombie-pursuit.ts` | Zombie-to-player pursuit; see [the simple walkthrough](docs/ZOMBIE_PURSUIT.md) |
 | `public/python/ai.py` | Manual BFS, DFS, UCS, Greedy and A* used by worker and native tests |
 | `public/ai-worker.js` and `lib/ai.ts` | Browser Python initialization, requests and results |
 | `lib/audio.ts` and `components/game/AudioDirector.tsx` | Procedural sound, mix and event feedback |

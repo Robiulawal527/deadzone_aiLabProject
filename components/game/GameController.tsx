@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber"; // The controller share
 import { useGame } from "@/lib/store"; // Zustand holds the current mission and menu state.
 import { grid, cell } from "@/lib/world"; // Both physics and Python search use this same grid.
 import { paths } from "@/lib/ai"; // Search stays in Python; this function only sends asynchronous messages.
-import { interact, reload, shoot, tick } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
+import { interact, reload, shoot, tick, clearLine } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
 import { weaponSound } from "@/lib/audio"; // Audio is optional and procedurally synthesized.
 import { appendGameplay, completeGameplay } from "@/lib/persistence"; // Consent and session ownership govern local data.
 
@@ -175,7 +175,12 @@ export default function GameController() {
       planning.current = true;
       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.
       const runId = state.runId; // Associate this response with one mission instance.
-      const agents = state.zombies.slice(); // Remember the agents belonging to the requested batch.
+      const agents = state.zombies.filter((zombie) =>
+        clearLine(zombie.x, zombie.z, state.x, state.z),
+      ); // "Dekha matroi" - only zombies that can see the player get a fresh chase route.
+      if (!agents.length) {
+        planning.current = false;
+      } else {
       const starts = agents.map(
         (zombie) => zombie.path[zombie.step] || cell(zombie.x, zombie.z),
       ); // Finish the current cardinal segment before rerouting.
@@ -220,6 +225,7 @@ export default function GameController() {
         .finally(() => {
           planning.current = false;
         }); // Always release the outstanding-batch guard.
+      }
     }
     if (!state.playing || state.aiStatus !== "Python AI online") {
       look.current = { x: 0, y: 0 }; // Briefings and failed AI cannot queue a surprise camera turn.

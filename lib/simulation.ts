@@ -333,7 +333,7 @@ export function reload(s: Mission): boolean {
   return true; // Let the controller play the reload sound once.
 }
 
-function clearLine(fromX: number, fromZ: number, toX: number, toZ: number): boolean {
+export function clearLine(fromX: number, fromZ: number, toX: number, toZ: number): boolean {
   const span = Math.hypot(toX - fromX, toZ - fromZ); // Sample the same straight line the tracer draws.
   if (!Number.isFinite(span) || span <= 0) return false; // A degenerate ray cannot represent a real shot.
   const steps = Math.ceil(span / 0.15); // Match the player's fine ray sampling so walls block both directions.

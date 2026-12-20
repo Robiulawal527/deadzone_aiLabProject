@@ -1,5 +1,5 @@
 SOURCE: public/python/ai.py
-SHA256: d8f5abc17aa9a94d03d32cbc3b7470ecac95e65163d16e6ae5eeacf1358a2d52
+SHA256: 9f9f3f569d1839d8c232a7ce5cfc3e613e17854fa30e2541c57a59daa901a600
 PURPOSE: manual cardinal-grid search and standardized search metrics
 STUDY COPY ONLY — open the original source to run or edit the project.
 
@@ -81,63 +81,79 @@ STUDY COPY ONLY — open the original source to run or edit the project.
 0076 |     return path  # Reconstruction does not change the search metrics.                                | EXPLANATION: Reconstruction does not change the search metrics.
 0077 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
 0078 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
-0079 | def search(grid, start, goal, algorithm='astar'):                                                    | EXPLANATION: Begin a named reusable function; parameters provide its input values.
-0080 |     """BFS/DFS discover once; UCS/A* relax costs and skip stale heap entries."""                     | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
-0081 |     if algorithm not in ('bfs', 'dfs', 'ucs', 'greedy', 'astar'):  # Only implemented algorithms may be selected. | EXPLANATION: Only implemented algorithms may be selected.
-0082 |         raise ValueError('Unknown algorithm')  # Never silently substitute another search.           | EXPLANATION: Never silently substitute another search.
-0083 |     begin = perf_counter()  # Start timing before input validation and frontier setup.               | EXPLANATION: Start timing before input validation and frontier setup.
-0084 |     validate_grid(grid)  # Check terrain once, outside the neighbour loop.                           | EXPLANATION: Check terrain once, outside the neighbour loop.
-0085 |     if not valid(grid, start) or not valid(grid, goal):  # Reject blocked/outside/malformed endpoints safely. | EXPLANATION: Reject blocked/outside/malformed endpoints safely.
-0086 |         return SearchResult([], 0, 0, 0, perf_counter() - begin, None, False, [], [])  # No nodes were expanded. | EXPLANATION: No nodes were expanded.
-0087 |     start, goal = tuple(start), tuple(goal)  # Tuples can be dictionary/set keys.                    | EXPLANATION: Tuples can be dictionary/set keys.
-0088 |     minimum = min(value for row in grid for value in row if value > 0)  # Scale h even when costs are fractional. | EXPLANATION: Scale h even when costs are fractional.
-0089 |     parent = {start: None}  # Predecessor links later reconstruct the path.                          | EXPLANATION: Predecessor links later reconstruct the path.
-0090 |     costs = {start: 0}  # g(start)=0 because the starting terrain is not entered.                    | EXPLANATION: g(start)=0 because the starting terrain is not entered.
-0091 |     expanded = []  # Store actual processed cells for Arena animation.                               | EXPLANATION: Store actual processed cells for Arena animation.
-0092 |     opened = {start}  # Track the final frontier separately from obsolete heap entries.              | EXPLANATION: Track the final frontier separately from obsolete heap entries.
-0093 |     queue = deque([start])  # BFS uses popleft; DFS uses pop on the same deque.                      | EXPLANATION: BFS uses popleft; DFS uses pop on the same deque.
-0094 |     heap = [(0, 0, start)]  # Each priority entry stores (f, g_at_insertion, cell).                  | EXPLANATION: Each priority entry stores (f, g_at_insertion, cell).
-0095 |     found = False  # Success becomes true only when the goal is removed from the frontier.           | EXPLANATION: Success becomes true only when the goal is removed from the frontier.
-0096 |     uses_queue = algorithm in ('bfs', 'dfs')  # Uninformed queue/stack searches do not need a heap.  | EXPLANATION: Uninformed queue/stack searches do not need a heap.
-0097 |     while queue if uses_queue else heap:  # Stop when no candidate remains.                          | EXPLANATION: Stop when no candidate remains.
-0098 |         if uses_queue:  # BFS and DFS differ only in which end is removed.                           | EXPLANATION: BFS and DFS differ only in which end is removed.
-0099 |             current = queue.pop() if algorithm == 'dfs' else queue.popleft()  # LIFO versus FIFO.    | EXPLANATION: LIFO versus FIFO.
-0100 |         else:  # UCS, Greedy and A* take the minimum-priority entry.                                 | EXPLANATION: UCS, Greedy and A* take the minimum-priority entry.
-0101 |             _, recorded_cost, current = heappop(heap)  # The heap also remembers the old g value.    | EXPLANATION: The heap also remembers the old g value.
-0102 |             if recorded_cost != costs[current]:  # A better route may have replaced this entry.      | EXPLANATION: A better route may have replaced this entry.
-0103 |                 continue  # Obsolete entries must not be expanded or counted.                        | EXPLANATION: Obsolete entries must not be expanded or counted.
-0104 |         opened.discard(current)  # This cell is being processed rather than waiting.                 | EXPLANATION: This cell is being processed rather than waiting.
-0105 |         expanded.append(current)  # Count this valid expansion, including the goal.                  | EXPLANATION: Count this valid expansion, including the goal.
-0106 |         if current == goal:  # Goal testing after removal preserves UCS/A* optimality.               | EXPLANATION: Goal testing after removal preserves UCS/A* optimality.
-0107 |             found = True  # Goal reached; only UCS/A* guarantee minimum cost under the documented conditions. | EXPLANATION: Goal reached; only UCS/A* guarantee minimum cost under the documented conditions.
-0108 |             break  # Do not explore unnecessary remaining frontier nodes.                            | EXPLANATION: Do not explore unnecessary remaining frontier nodes.
-0109 |         for nxt in neighbors(grid, current):  # Consider only valid cardinal moves.                  | EXPLANATION: Consider only valid cardinal moves.
-0110 |             candidate_cost = costs[current] + grid[nxt[0]][nxt[1]]  # g(next)=g(current)+entry cost. | EXPLANATION: g(next)=g(current)+entry cost.
-0111 |             can_relax = algorithm in ('ucs', 'astar')  # Only these methods optimize accumulated cost. | EXPLANATION: Only these methods optimize accumulated cost.
-0112 |             if nxt in costs and not (can_relax and candidate_cost < costs[nxt]):  # Skip unchanged/worse routes. | EXPLANATION: Skip unchanged/worse routes.
-0113 |                 continue  # BFS/DFS/Greedy deliberately keep their first discovery.                  | EXPLANATION: BFS/DFS/Greedy deliberately keep their first discovery.
-0114 |             costs[nxt] = candidate_cost  # Store the best known route cost for this method.          | EXPLANATION: Store the best known route cost for this method.
-0115 |             parent[nxt] = current  # Remember which route produced that cost.                        | EXPLANATION: Remember which route produced that cost.
-0116 |             opened.add(nxt)  # The cell is waiting to be processed.                                  | EXPLANATION: The cell is waiting to be processed.
-0117 |             if uses_queue:  # BFS/DFS ignore terrain when choosing expansion order.                  | EXPLANATION: BFS/DFS ignore terrain when choosing expansion order.
-0118 |                 queue.append(nxt)  # Add at the right end; removal policy chooses BFS or DFS.        | EXPLANATION: Add at the right end; removal policy chooses BFS or DFS.
-0119 |             else:  # Informed/weighted searches use different evaluation functions.                  | EXPLANATION: Informed/weighted searches use different evaluation functions.
-0120 |                 heuristic = manhattan(nxt, goal) * minimum  # A lower bound on remaining weighted cost. | EXPLANATION: A lower bound on remaining weighted cost.
-0121 |                 if algorithm == 'ucs':  # Uniform Cost Search has no heuristic term.                 | EXPLANATION: Uniform Cost Search has no heuristic term.
-0122 |                     priority = candidate_cost  # f(n)=g(n).                                          | EXPLANATION: f(n)=g(n).
-0123 |                 elif algorithm == 'greedy':  # Greedy follows the heuristic alone.                   | EXPLANATION: Greedy follows the heuristic alone.
-0124 |                     priority = heuristic  # f(n)=h(n); optimality is not guaranteed.                 | EXPLANATION: f(n)=h(n); optimality is not guaranteed.
-0125 |                 else:  # A* combines progress so far and estimated work remaining.                   | EXPLANATION: A* combines progress so far and estimated work remaining.
-0126 |                     priority = candidate_cost + heuristic  # f(n)=g(n)+h(n).                         | EXPLANATION: f(n)=g(n)+h(n).
-0127 |                 heappush(heap, (priority, candidate_cost, nxt))  # Tuple ties remain deterministic.  | EXPLANATION: Tuple ties remain deterministic.
-0128 |     path = reconstruct_path(parent, goal) if found else []  # Failed searches have no invented route. | EXPLANATION: Failed searches have no invented route.
-0129 |     return SearchResult(path, max(0, len(path) - 1), costs[goal] if found else 0, len(expanded), perf_counter() - begin, None, found, expanded, sorted(opened)) | EXPLANATION: Return the computed value or rendered view to the caller.
-0130 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
-0131 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
-0132 | def batch_json(payload):                                                                             | EXPLANATION: Begin a named reusable function; parameters provide its input values.
-0133 |     data = json.loads(payload)  # Decode one TypeScript-to-Python worker message.                    | EXPLANATION: Decode one TypeScript-to-Python worker message.
-0134 |     results = []  # Preserve request order so each zombie receives its own result.                   | EXPLANATION: Preserve request order so each zombie receives its own result.
-0135 |     for request in data['requests']:  # A batch reduces worker messaging overhead.                   | EXPLANATION: A batch reduces worker messaging overhead.
-0136 |         result = search(data['grid'], request['start'], request['goal'], data.get('algorithm', 'astar'))  # Execute actual Python search. | EXPLANATION: Execute actual Python search.
-0137 |         results.append(asdict(result))  # Dataclass fields become JSON-serializable plain data.      | EXPLANATION: Dataclass fields become JSON-serializable plain data.
-0138 |     return json.dumps(results, allow_nan=False)  # Reject nonstandard JSON numerical values.         | EXPLANATION: Reject nonstandard JSON numerical values.
+0079 | def search(grid, start, goal, algorithm='astar', max_expansions=None):                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0080 |     """BFS/DFS discover once; UCS/A* relax costs and skip stale heap entries.                        | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0081 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0082 |     ``max_expansions`` is an optional safety bound: a cut-off search reports                         | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0083 |     failure honestly instead of inventing a route. The default None keeps every                      | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0084 |     existing caller's behavior unchanged.                                                            | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0085 |     """                                                                                              | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0086 |     if algorithm not in ('bfs', 'dfs', 'ucs', 'greedy', 'astar'):  # Only implemented algorithms may be selected. | EXPLANATION: Only implemented algorithms may be selected.
+0087 |         raise ValueError('Unknown algorithm')  # Never silently substitute another search.           | EXPLANATION: Never silently substitute another search.
+0088 |     if max_expansions is not None and (                                                              | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0089 |         isinstance(max_expansions, bool)                                                             | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0090 |         or not isinstance(max_expansions, int)                                                       | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0091 |         or max_expansions < 0                                                                        | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0092 |     ):                                                                                               | EXPLANATION: Continue the surrounding manual cardinal-grid search and standardized search metrics definition; read this line together with its enclosing function.
+0093 |         raise ValueError('max_expansions must be a nonnegative integer or None')  # Reject ambiguous browser payloads. | EXPLANATION: Reject ambiguous browser payloads.
+0094 |     begin = perf_counter()  # Start timing before input validation and frontier setup.               | EXPLANATION: Start timing before input validation and frontier setup.
+0095 |     validate_grid(grid)  # Check terrain once, outside the neighbour loop.                           | EXPLANATION: Check terrain once, outside the neighbour loop.
+0096 |     if not valid(grid, start) or not valid(grid, goal):  # Reject blocked/outside/malformed endpoints safely. | EXPLANATION: Reject blocked/outside/malformed endpoints safely.
+0097 |         return SearchResult([], 0, 0, 0, perf_counter() - begin, None, False, [], [])  # No nodes were expanded. | EXPLANATION: No nodes were expanded.
+0098 |     start, goal = tuple(start), tuple(goal)  # Tuples can be dictionary/set keys.                    | EXPLANATION: Tuples can be dictionary/set keys.
+0099 |     minimum = min(value for row in grid for value in row if value > 0)  # Scale h even when costs are fractional. | EXPLANATION: Scale h even when costs are fractional.
+0100 |     parent = {start: None}  # Predecessor links later reconstruct the path.                          | EXPLANATION: Predecessor links later reconstruct the path.
+0101 |     costs = {start: 0}  # g(start)=0 because the starting terrain is not entered.                    | EXPLANATION: g(start)=0 because the starting terrain is not entered.
+0102 |     expanded = []  # Store actual processed cells for Arena animation.                               | EXPLANATION: Store actual processed cells for Arena animation.
+0103 |     opened = {start}  # Track the final frontier separately from obsolete heap entries.              | EXPLANATION: Track the final frontier separately from obsolete heap entries.
+0104 |     queue = deque([start])  # BFS uses popleft; DFS uses pop on the same deque.                      | EXPLANATION: BFS uses popleft; DFS uses pop on the same deque.
+0105 |     heap = [(0, 0, start)]  # Each priority entry stores (f, g_at_insertion, cell).                  | EXPLANATION: Each priority entry stores (f, g_at_insertion, cell).
+0106 |     found = False  # Success becomes true only when the goal is removed from the frontier.           | EXPLANATION: Success becomes true only when the goal is removed from the frontier.
+0107 |     uses_queue = algorithm in ('bfs', 'dfs')  # Uninformed queue/stack searches do not need a heap.  | EXPLANATION: Uninformed queue/stack searches do not need a heap.
+0108 |     while queue if uses_queue else heap:  # Stop when no candidate remains.                          | EXPLANATION: Stop when no candidate remains.
+0109 |         if max_expansions is not None and len(expanded) >= max_expansions:                           | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0110 |             break  # A bounded search stops honestly with success=False, never a partial path.       | EXPLANATION: A bounded search stops honestly with success=False, never a partial path.
+0111 |         if uses_queue:  # BFS and DFS differ only in which end is removed.                           | EXPLANATION: BFS and DFS differ only in which end is removed.
+0112 |             current = queue.pop() if algorithm == 'dfs' else queue.popleft()  # LIFO versus FIFO.    | EXPLANATION: LIFO versus FIFO.
+0113 |         else:  # UCS, Greedy and A* take the minimum-priority entry.                                 | EXPLANATION: UCS, Greedy and A* take the minimum-priority entry.
+0114 |             _, recorded_cost, current = heappop(heap)  # The heap also remembers the old g value.    | EXPLANATION: The heap also remembers the old g value.
+0115 |             if recorded_cost != costs[current]:  # A better route may have replaced this entry.      | EXPLANATION: A better route may have replaced this entry.
+0116 |                 continue  # Obsolete entries must not be expanded or counted.                        | EXPLANATION: Obsolete entries must not be expanded or counted.
+0117 |         opened.discard(current)  # This cell is being processed rather than waiting.                 | EXPLANATION: This cell is being processed rather than waiting.
+0118 |         expanded.append(current)  # Count this valid expansion, including the goal.                  | EXPLANATION: Count this valid expansion, including the goal.
+0119 |         if current == goal:  # Goal testing after removal preserves UCS/A* optimality.               | EXPLANATION: Goal testing after removal preserves UCS/A* optimality.
+0120 |             found = True  # Goal reached; only UCS/A* guarantee minimum cost under the documented conditions. | EXPLANATION: Goal reached; only UCS/A* guarantee minimum cost under the documented conditions.
+0121 |             break  # Do not explore unnecessary remaining frontier nodes.                            | EXPLANATION: Do not explore unnecessary remaining frontier nodes.
+0122 |         for nxt in neighbors(grid, current):  # Consider only valid cardinal moves.                  | EXPLANATION: Consider only valid cardinal moves.
+0123 |             candidate_cost = costs[current] + grid[nxt[0]][nxt[1]]  # g(next)=g(current)+entry cost. | EXPLANATION: g(next)=g(current)+entry cost.
+0124 |             can_relax = algorithm in ('ucs', 'astar')  # Only these methods optimize accumulated cost. | EXPLANATION: Only these methods optimize accumulated cost.
+0125 |             if nxt in costs and not (can_relax and candidate_cost < costs[nxt]):  # Skip unchanged/worse routes. | EXPLANATION: Skip unchanged/worse routes.
+0126 |                 continue  # BFS/DFS/Greedy deliberately keep their first discovery.                  | EXPLANATION: BFS/DFS/Greedy deliberately keep their first discovery.
+0127 |             costs[nxt] = candidate_cost  # Store the best known route cost for this method.          | EXPLANATION: Store the best known route cost for this method.
+0128 |             parent[nxt] = current  # Remember which route produced that cost.                        | EXPLANATION: Remember which route produced that cost.
+0129 |             opened.add(nxt)  # The cell is waiting to be processed.                                  | EXPLANATION: The cell is waiting to be processed.
+0130 |             if uses_queue:  # BFS/DFS ignore terrain when choosing expansion order.                  | EXPLANATION: BFS/DFS ignore terrain when choosing expansion order.
+0131 |                 queue.append(nxt)  # Add at the right end; removal policy chooses BFS or DFS.        | EXPLANATION: Add at the right end; removal policy chooses BFS or DFS.
+0132 |             else:  # Informed/weighted searches use different evaluation functions.                  | EXPLANATION: Informed/weighted searches use different evaluation functions.
+0133 |                 heuristic = manhattan(nxt, goal) * minimum  # A lower bound on remaining weighted cost. | EXPLANATION: A lower bound on remaining weighted cost.
+0134 |                 if algorithm == 'ucs':  # Uniform Cost Search has no heuristic term.                 | EXPLANATION: Uniform Cost Search has no heuristic term.
+0135 |                     priority = candidate_cost  # f(n)=g(n).                                          | EXPLANATION: f(n)=g(n).
+0136 |                 elif algorithm == 'greedy':  # Greedy follows the heuristic alone.                   | EXPLANATION: Greedy follows the heuristic alone.
+0137 |                     priority = heuristic  # f(n)=h(n); optimality is not guaranteed.                 | EXPLANATION: f(n)=h(n); optimality is not guaranteed.
+0138 |                 else:  # A* combines progress so far and estimated work remaining.                   | EXPLANATION: A* combines progress so far and estimated work remaining.
+0139 |                     priority = candidate_cost + heuristic  # f(n)=g(n)+h(n).                         | EXPLANATION: f(n)=g(n)+h(n).
+0140 |                 heappush(heap, (priority, candidate_cost, nxt))  # Tuple ties remain deterministic.  | EXPLANATION: Tuple ties remain deterministic.
+0141 |     path = reconstruct_path(parent, goal) if found else []  # Failed searches have no invented route. | EXPLANATION: Failed searches have no invented route.
+0142 |     return SearchResult(path, max(0, len(path) - 1), costs[goal] if found else 0, len(expanded), perf_counter() - begin, None, found, expanded, sorted(opened)) | EXPLANATION: Return the computed value or rendered view to the caller.
+0143 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0144 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0145 | def batch_json(payload):                                                                             | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0146 |     data = json.loads(payload)  # Decode one TypeScript-to-Python worker message.                    | EXPLANATION: Decode one TypeScript-to-Python worker message.
+0147 |     if not isinstance(data, dict) or not isinstance(data.get('requests'), list):                     | EXPLANATION: Choose behavior according to the displayed condition; only the matching branch runs.
+0148 |         raise ValueError('Expected a payload with a requests list')  # Malformed batches surface as Python errors. | EXPLANATION: Malformed batches surface as Python errors.
+0149 |     results = []  # Preserve request order so each zombie receives its own result.                   | EXPLANATION: Preserve request order so each zombie receives its own result.
+0150 |     for request in data['requests']:  # A batch reduces worker messaging overhead.                   | EXPLANATION: A batch reduces worker messaging overhead.
+0151 |         limit = request.get('max_expansions', data.get('max_expansions')) if isinstance(request, dict) else data.get('max_expansions')  # Per-request overrides the batch default. | EXPLANATION: Per-request overrides the batch default.
+0152 |         result = search(data['grid'], request['start'], request['goal'], data.get('algorithm', 'astar'), limit)  # Execute actual Python search. | EXPLANATION: Execute actual Python search.
+0153 |         results.append(asdict(result))  # Dataclass fields become JSON-serializable plain data.      | EXPLANATION: Dataclass fields become JSON-serializable plain data.
+0154 |     return json.dumps(results, allow_nan=False)  # Reject nonstandard JSON numerical values.         | EXPLANATION: Reject nonstandard JSON numerical values.

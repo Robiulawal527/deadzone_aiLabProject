@@ -2,24 +2,42 @@
 import { useEffect, useRef } from "react"; // Refs keep held inputs between animation frames.
 import { useFrame, useThree } from "@react-three/fiber"; // The controller shares Three.js's render loop and camera.
 import { useGame } from "@/lib/store"; // Zustand holds the current mission and menu state.
-import { grid, cell } from "@/lib/world"; // Both physics and Python search use this same grid.
+import { grid, cell, evacuation } from "@/lib/world"; // Both physics and Python search use this same grid.
 import { paths } from "@/lib/ai"; // Search stays in Python; this function only sends asynchronous messages.
-import { interact, reload, shoot, tick, clearLine } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
+import {
+  applyPursuitResults,
+  createPursuitBatch,
+  ZOMBIE_REPLAN_INTERVAL,
+} from "@/lib/zombie-pursuit"; // Keep zombie-to-player endpoint and result rules readable outside the renderer.
+import {
+  interact,
+  reload,
+  shoot,
+  tick,
+  clearLine,
+} from "@/lib/simulation"; // Pure rules are separately tested without WebGL; clearLine gives the "dekha matroi" sight check.
 import { weaponSound } from "@/lib/audio"; // Audio is optional and procedurally synthesized.
 import { appendGameplay, completeGameplay } from "@/lib/persistence"; // Consent and session ownership govern local data.
 
 export default function GameController() {
   const { camera, gl } = useThree(); // Access the active first-person camera and canvas.
+  const showPaths = useGame((state) => state.showPaths);
   const keys = useRef(new Set<string>()); // Track pressed keys rather than relying on repeat events.
   const look = useRef({ x: 0, y: 0 }); // Coalesce high-rate pointer events into one authoritative aim update per rendered frame.
   const planning = useRef(false); // Permit at most one outstanding zombie batch from this controller.
   const lastPlan = useRef(-1); // Request the initial paths before the player starts moving.
+  const playerPlanning = useRef(false); // Optional extraction guidance shares the Python worker.
+  const lastPlayerRoute = useRef(""); // The static exit needs a new route only when the player's cell or algorithm changes.
   const alive = useRef(true); // Ignore asynchronous work after the controller unmounts.
   const lastPublish = useRef(0); // Refresh the HUD at a lower rate than the renderer.
   const lastSample = useRef(0); // Sample consenting gameplay once every five simulation seconds.
   const completed = useRef(false); // Terminal labels and outcomes are recorded once per run.
   const session = useRef(""); // A UUID separates observations belonging to different missions.
   const pointer = useRef({ down: false, button: 0, x: 0, y: 0, distance: 0 }); // Distinguish a click from a look drag.
+
+  useEffect(() => {
+    lastPlayerRoute.current = ""; // Toggling guidance while paused must also invalidate its cached request.
+  }, [showPaths]);
 
   useEffect(() => {
     alive.current = true; // React may remount effects during development checks.
@@ -170,61 +188,81 @@ export default function GameController() {
     } // Menus never advance a mission.
     if (
       !planning.current &&
-      (lastPlan.current < 0 || state.elapsed - lastPlan.current >= 0.85)
+      (lastPlan.current < 0 ||
+        state.elapsed - lastPlan.current >= ZOMBIE_REPLAN_INTERVAL)
     ) {
       planning.current = true;
       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.
       const runId = state.runId; // Associate this response with one mission instance.
-      const agents = state.zombies.filter((zombie) =>
+      // Dekha matroi: যে জম্বি খেলোয়াড়কে দেখতে পায়, শুধু তার জন্যই নতুন পথ চাই।
+      const dekhaJombi = state.zombies.filter((zombie) =>
         clearLine(zombie.x, zombie.z, state.x, state.z),
-      ); // "Dekha matroi" - only zombies that can see the player get a fresh chase route.
-      if (!agents.length) {
-        planning.current = false;
+      );
+      const batch = createPursuitBatch(dekhaJombi, cell(state.x, state.z)); // দেখা জম্বিগুলোর শুরু থেকে খেলোয়াড়ের ঘরকে লক্ষ্য ধরে ব্যাচ বানাই।
+      if (!batch.agents.length) {
+        planning.current = false; // কেউ দেখছে না তাই Python-কে ডাকার দরকার নেই।
       } else {
-      const starts = agents.map(
-        (zombie) => zombie.path[zombie.step] || cell(zombie.x, zombie.z),
-      ); // Finish the current cardinal segment before rerouting.
-      paths(
-        grid,
-        agents.map((_, index) => ({
-          start: starts[index],
-          goal: cell(state.x, state.z),
-        })),
-        "astar", // Gameplay enemies always use A* for the optimal weighted shortest path.
-      )
-        .then((results) => {
-          const current = useGame.getState(); // The player may have restarted while Python was working.
-          if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
-          agents.forEach((zombie, index) => {
-            if (!current.zombies.includes(zombie)) return; // A killed agent must not be resurrected by a response.
-            const currentWaypoint =
-              zombie.path[zombie.step] || cell(zombie.x, zombie.z); // A slow batch must not send an agent backwards to an already passed cell.
+        paths(grid, batch.requests, "astar") // gameplay-এ সবসময় A*: weighted shortest-cost path.
+          .then((results) => {
+            const current = useGame.getState(); // The player may have restarted while Python was working.
+            if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
+            applyPursuitResults(batch, current.zombies, results); // ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই।
+            current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
+          })
+          .catch(() => {
+            if (!alive.current || useGame.getState().runId !== runId) return; // Ignore failures belonging to an abandoned scene.
+            keys.current.clear();
+            look.current = { x: 0, y: 0 };
+            pointer.current.down = false; // Failed AI must not leave movement or fire held in the briefing.
+            useGame.getState().set({
+              aiStatus: "Python unavailable · retry AI before playing",
+              playing: false,
+              vx: 0,
+              vz: 0,
+            }); // Freeze the real game until a deliberate retry succeeds.
+            if (document.pointerLockElement) document.exitPointerLock(); // Return the cursor so Retry remains usable.
+          })
+          .finally(() => {
+            planning.current = false;
+          }); // Always release the outstanding-batch guard.
+      }
+    }
+    const playerStart = cell(state.x, state.z);
+    const playerRouteKey = `${state.runId}:${state.algorithm}:${playerStart[0]},${playerStart[1]}`;
+    if (!state.showPaths) {
+      lastPlayerRoute.current = ""; // Enabling guidance later requests a fresh route.
+      if (state.playerPath.length) state.playerPath = [];
+    } else {
+      if (playerRouteKey !== lastPlayerRoute.current && state.playerPath.length)
+        state.playerPath = []; // Hide an obsolete route at the next HUD publication without replacing the state tick mutates.
+      if (!playerPlanning.current && playerRouteKey !== lastPlayerRoute.current) {
+        playerPlanning.current = true;
+        lastPlayerRoute.current = playerRouteKey;
+        const runId = state.runId;
+        const algorithm = state.algorithm;
+        paths(grid, [{ start: playerStart, goal: evacuation }], algorithm)
+          .then((results) => {
+            const current = useGame.getState();
+            const currentCell = cell(current.x, current.z);
             if (
-              currentWaypoint[0] !== starts[index][0] ||
-              currentWaypoint[1] !== starts[index][1]
+              !alive.current ||
+              current.runId !== runId ||
+              !current.showPaths ||
+              current.algorithm !== algorithm ||
+              currentCell[0] !== playerStart[0] ||
+              currentCell[1] !== playerStart[1]
             )
-              return; // The next batch will replan from its current segment.
-            zombie.path = results[index].path;
-            zombie.step = 0; // Follow the Python route from the next cell centre.
+              return; // Late guidance must not overwrite a new mission, algorithm or player position.
+            current.set({ playerPath: results[0].success ? results[0].path : [] });
+          })
+          .catch(() => {
+            const current = useGame.getState();
+            if (!alive.current || current.runId !== runId) return;
+            current.set({ playerPath: [] }); // Guidance never fabricates a route when Python is unavailable.
+          })
+          .finally(() => {
+            playerPlanning.current = false;
           });
-          current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
-        })
-        .catch(() => {
-          if (!alive.current || useGame.getState().runId !== runId) return; // Ignore failures belonging to an abandoned scene.
-          keys.current.clear();
-          look.current = { x: 0, y: 0 };
-          pointer.current.down = false; // Failed AI must not leave movement or fire held in the briefing.
-          useGame.getState().set({
-            aiStatus: "Python unavailable · retry AI before playing",
-            playing: false,
-            vx: 0,
-            vz: 0,
-          }); // Freeze the real game until a deliberate retry succeeds.
-          if (document.pointerLockElement) document.exitPointerLock(); // Return the cursor so Retry remains usable.
-        })
-        .finally(() => {
-          planning.current = false;
-        }); // Always release the outstanding-batch guard.
       }
     }
     if (!state.playing || state.aiStatus !== "Python AI online") {

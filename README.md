@@ -8,7 +8,7 @@ Instructor: Md. Tamim Iqbal · Type A — Algorithm-Based Project \
 A browser-first low-poly zombie survival game and classical AI laboratory. The web architecture supersedes the original desktop/Ursina brief. No Python installation is needed to play: a dedicated Web Worker downloads Python on first search and runs the shared `public/python/ai.py` through Pyodide. Native Python modules are separate laboratory extensions, not part of playable gameplay.
 
 > **বাংলা দ্রুত শুরু (Quick start in Bengali)**
-> 1. আগে পুরো **source ZIP** extract করে `package.json`-এর পাশে `app/`, `components/`, `lib/`, `public/`, `scripts/` রাখুন (এই ফোল্ডারে এখন শুধু root ফাইল আছে)।
+> 1. `git clone https://github.com/Robiulawal527/deadzone_aiLabProject.git` চালান, তারপর `cd deadzone_aiLabProject`। Source ZIP ব্যবহার করলে আগে extract করে `package.json` থাকা ফোল্ডারে যান।
 > 2. Node 24 LTS + pnpm 10.33.0 ইনস্টল করুন → `pnpm install --frozen-lockfile` → `pnpm dev` → `http://localhost:3000`।
 > 3. **Quick play** →briefing-এ "Python AI ready" অপেক্ষা → **Start mission**।
 > 4. WASD = চলা, Shift = দৌড়, Space = লাফ, drag/arrow = aims, click/F = গুলি, R = reload, E = crate/extraction, Esc/P = pause।
@@ -16,17 +16,22 @@ A browser-first low-poly zombie survival game and classical AI laboratory. The w
 
 ---
 
-## 0. Read this first — state of this extraction
+## 0. Start from the complete repository
 
-**This is critical before you try any command.** This folder currently contains only 15 root files:
+The repository includes the runnable game in `app/`, `components/`, `lib/` and `public/`, plus the scripts, tests, native Python laboratory, benchmarks and study documentation. No separate source download is needed after cloning it.
 
-`AGENTS.md`, `LICENSE`, `README.md`, `SETUP.md`, `SOURCE_MANIFEST.json`, `next-env.d.ts`, `next.config.ts`, `package.json`, `pnpm-lock.yaml`, `postcss.config.mjs`, `pyproject.toml`, `requirements-lock.txt`, `requirements-notebook.txt`, `requirements.txt`, `tsconfig.json`.
+```sh
+git clone https://github.com/Robiulawal527/deadzone_aiLabProject.git
+cd deadzone_aiLabProject
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-There is **no** `app/`, `components/`, `lib/`, `public/`, `python/`, `benchmarks/`, `notebooks/`, `tests/`, `scripts/`, `docs/`, `results/`, `.venv/`, `node_modules/` or `.git/` here. `SOURCE_MANIFEST.json` lists ~100 files with SHA-256 hashes — those are the files the complete distribution should contain. Until you restore them (from the source ZIP linked in §12), `pnpm dev`, `pnpm build` and `pytest` cannot run.
+Open http://localhost:3000. Install Node 24 LTS and pnpm 10.33.0 first if needed; see [SETUP.md](SETUP.md) or §4–§5 below. If you already have this checkout, run the install and dev commands from its folder instead of cloning again.
 
-Environment observed while writing this guide (2026-12-18): Node `v26.13.0` (satisfies `>=22.18.0`, but 24 LTS is the recommended target), **pnpm not installed**, Python `3.14.7` (docs were verified with 3.13.3; the native lockset needs 3.12+).
+See [source restoration and local validation](docs/SOURCE_RESTORATION.md) for the restored features, checks performed and remaining platform limitations. Enable **Show AI Paths** in the briefing or pause screen to see the player's green route to extraction.
 
-**Legend used in the file tables below:** ✅ = present in this extraction · 📦 = listed in `SOURCE_MANIFEST.json` but missing here. Missing files are described from the documentation and their documented role — no implementation content has been invented.
+Dependencies (`node_modules/` and `.venv/`) and build output (`.next/` and `out/`) are generated locally and excluded from Git. Browser gameplay needs internet for the Pyodide runtime download; native Python is needed only for the native laboratory and checks that call it.
 
 ---
 
@@ -80,7 +85,7 @@ flowchart TD
 
 ## 3. File-by-file map
 
-### 3.1 Root configuration (all ✅ present here)
+### 3.1 Root configuration
 
 | File | Role |
 |---|---|
@@ -88,7 +93,7 @@ flowchart TD
 | `pnpm-lock.yaml` | Verified dependency resolutions (lockfile v9). Always install with `--frozen-lockfile`. |
 | `next.config.ts` | `output: 'export'`, unoptimized images. |
 | `tsconfig.json` | Strict TS, ES2020 target, bundler resolution, `@/*` path alias, `noUnusedLocals`/`noUnusedParameters`, includes `.next/types`. |
-| `next-env.d.ts` | Next-generated references; imports `.next/types/routes.d.ts` and `root-params.d.ts`. Do not edit. |
+| `next-env.d.ts` | Next-generated route references, refreshed by typecheck, development and build commands. Do not hand-edit. |
 | `postcss.config.mjs` | Enables `@tailwindcss/postcss`. |
 | `pyproject.toml` | pytest config: `pythonpath = ["."]`, `testpaths = ["tests"]`. |
 | `requirements.txt` | Loose native ranges: numpy, pandas, scikit-learn, matplotlib, pytest. |
@@ -100,7 +105,7 @@ flowchart TD
 | `SOURCE_MANIFEST.json` | File list, byte counts, SHA-256 hashes, version and distribution provenance. |
 | `LICENSE` | MIT, © 2026 Robiul Awal. |
 
-### 3.2 Next.js entry (📦 all missing here)
+### 3.2 Next.js entry
 
 | File | Role |
 |---|---|
@@ -109,7 +114,7 @@ flowchart TD
 | `app/globals.css` | Global styling (largest CSS file in the manifest). |
 | `app/error.tsx` | Route error boundary. |
 
-### 3.3 UI and game components (📦 all missing here)
+### 3.3 UI and game components
 
 | File | Role |
 |---|---|
@@ -124,18 +129,19 @@ flowchart TD
 | `components/ui/PerformanceDashboard.tsx` | Charts/dashboard (recharts). |
 | `components/ui/shared.ts` | Shared UI helpers/types. |
 
-### 3.4 Core library (📦 all missing here)
+### 3.4 Core library
 
 | File | Role |
 |---|---|
 | `lib/simulation.ts` | Movement easing/normalization, sprint/stamina, combat, reload, occlusion, waves, extraction, scoring, ranks. Largest TS logic file. |
 | `lib/world.ts` | Shared grid, terrain costs, coordinate conversion, radius collision. |
 | `lib/ai.ts` | Browser-side worker client: Python init, requests, results, recovery. |
+| `lib/zombie-pursuit.ts` | Zombie-to-player endpoints and safe route application; [read the pursuit walkthrough](docs/ZOMBIE_PURSUIT.md). |
 | `lib/audio.ts` | Procedural Web Audio synthesis, master/music mix, lifecycle. |
 | `lib/store.ts` | zustand state store. |
 | `lib/persistence.ts` | Opt-in, browser-local gameplay snapshots, export/delete. |
 
-### 3.5 Public assets (📦 all missing here)
+### 3.5 Public assets
 
 | File | Role |
 |---|---|
@@ -143,7 +149,7 @@ flowchart TD
 | `public/ai-worker.js` | Web Worker: loads Pyodide 0.27.7 from jsDelivr, imports `ai.py`, handles path requests. |
 | `public/results/*` | Published copies of the native benchmark result files (see §3.9). |
 
-### 3.6 Native lab (📦 all missing here)
+### 3.6 Native lab
 
 | Folder / file | Role |
 |---|---|
@@ -156,7 +162,7 @@ flowchart TD
 | `benchmarks/generate_charts.py` | Regenerates charts (matplotlib; set `MPLCONFIGDIR`). |
 | `notebooks/*.ipynb` | `clustering_analysis`, `ml_analysis`, `search_analysis`. |
 
-### 3.7 Tests and scripts (📦 all missing here)
+### 3.7 Tests and scripts
 
 | File | Role / command |
 |---|---|
@@ -171,19 +177,19 @@ flowchart TD
 | `scripts/check.mjs` | Runs the aggregate `pnpm check`. |
 | `scripts/serve.mjs` | Node static server for `out/` (used by `pnpm start`). |
 | `scripts/generate_study_guide.py` | Regenerates annotated study copies (`pnpm study`). |
-| `scripts/package_release.py` | Release packaging / manifest support. |
+| `scripts/package_release.py` | Packages source and an existing static export, excluding local environments, credentials and gameplay records. |
 
-### 3.8 Docs (📦 all missing here)
+### 3.8 Docs
 
 `docs/ALGORITHMS.md`, `ARCHITECTURE.md`, `COURSE_ALIGNMENT.md`, `DATASET.md`, `EVALUATION.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_SUMMARY.md`, `LAUNCH_READINESS.md`, `LITERATURE_REVIEW.md`, `PROJECT_PROPOSAL.md`, `RELEASE_1_2.md`, `REPORT_DRAFT.md`, `SOUND_AND_GAME_FEEL.md`, `TEAM_CONTRIBUTIONS.md`, `VIVA_PREPARATION.md` (viva guide), and `docs/code-walkthrough/` (every-line annotated study copies — study artifacts, **not** replacement runnable files).
 
-### 3.9 Results / evidence (📦 all missing here)
+### 3.9 Results / evidence
 
 `results/SUMMARY.md`, `search.csv`, `pursuit.csv`, `advanced.json`, `environment.json`, `release-checks.txt`, charts (`clustering`, `execution_time`, `hill_climbing`, `nodes_expanded`, `path_cost`, `path_length`, `peak_memory`, `scalability`, `success`), and screenshots (`gameplay-updated`, `live-public-victory`, `menu-preview`, `release-1.1-gameplay`, `release-1.2-debrief`, `release-1.2-gameplay`). `public/results/` mirrors the measured files. These are native benchmark evidence — **not player training records**. Current measured results live in `results/`; no invented tables are supplied.
 
-### 3.10 Hidden / CI files (📦 all missing here)
+### 3.10 Hidden / CI files
 
-`.nvmrc` (records verified Node version), `.gitignore` (excludes credentials, gameplay logs, venv, build output), `.github/workflows/quality.yml` (CI quality workflow).
+`.nvmrc` (recommended development Node version), `.gitignore` (excludes credentials, gameplay logs, venv, build output), `.github/workflows/quality.yml` (CI quality workflow).
 
 ---
 
@@ -195,7 +201,9 @@ npm install --global pnpm@10.33.0
 node --version
 pnpm --version
 
-# 2. From the extracted folder — the one that CONTAINS package.json
+# 2. New checkout (skip clone/cd if already in the project folder)
+git clone https://github.com/Robiulawal527/deadzone_aiLabProject.git
+cd deadzone_aiLabProject
 pnpm install --frozen-lockfile
 pnpm dev                      # http://localhost:3000 ; keep terminal open, Ctrl+C to stop
 
@@ -223,7 +231,8 @@ npm install --global pnpm@10.33.0
 node --version
 pnpm --version
 
-cd path\to\extracted\DEADZONE-3D-AI
+git clone https://github.com/Robiulawal527/deadzone_aiLabProject.git
+cd deadzone_aiLabProject
 pnpm install --frozen-lockfile
 pnpm dev
 
@@ -273,6 +282,7 @@ pnpm check
 | `pnpm test:navigation` | Coordinate conversion, spawn cells, radius collision. |
 | `pnpm test:gameplay` | Combat, reload, occlusion, waves, complete default mission — **actual Python A***, native Python required. |
 | `pnpm test:worker` | Worker initialization/recovery. |
+| `pnpm test:pursuit` | Zombie-to-player requests, endpoint snapshots, stale results and removed agents. |
 | `pnpm test:storage` | Consent and local storage behavior. |
 | `pnpm test:rewards` | Reward/rank/movement-easing/sprint-recovery rules. |
 | `pnpm test:audio` | Audio lifecycle and mix with a fake audio context (not audibility). |
@@ -284,7 +294,7 @@ pnpm check
 | `python -m benchmarks.dynamic_pursuit` / `...advanced_analysis` | Pursuit / advanced analyses. |
 | `pnpm study` | Regenerate annotated every-line study copies from exact source. |
 
-**Note:** none of these were run while writing this guide, because the runnable source and dependencies are absent from this extraction. No results are claimed here.
+These commands describe validation coverage, not a promise that every browser or platform has been tested. Run them in your checkout; archived release notes and benchmark results retain their original provenance. GitHub Actions runs the Python tests, aggregate game checks, production build and static-server checks on pushes and pull requests.
 
 ---
 
@@ -351,14 +361,15 @@ Gameplay logging is opt-in and browser-local. Snapshots are collected every five
 | V | **Venv** | Recreate on the target machine; Windows uses `.venv\Scripts\...`. |
 | W | **Windows Python** | `py -3.13`, `set "PYTHON=..."`, use `python` in the mission test. |
 | X | **eXport build** | `pnpm build` → `out/`; `pnpm start` serves it — `next start` is wrong. |
-| Y | **Your first run** | Restore the full source ZIP first; this folder has only root files. |
+| Y | **Your first run** | Clone the repository, enter its folder, then run `pnpm install --frozen-lockfile` and `pnpm dev`. |
 | Z | **Zero claims** | No fabricated measurements, training results or individual commit histories. |
 
 ## 12. Links and provenance
 
 - Start here: [simple local setup and code guide](SETUP.md).
+- Source repository: https://github.com/Robiulawal527/deadzone_aiLabProject
 - Public resources (report, viva guide, presentation, video, source download): https://deadzone-project-media.magicalferry64.chatgpt.site/
 - Play online: https://deadzone-3d-ai-uiu.magicalferry64.chatgpt.site/
 - Study: [viva guide](docs/VIVA_PREPARATION.md), [architecture](docs/ARCHITECTURE.md), [every-line study copies](docs/code-walkthrough/README.md), [release 1.2 evidence](docs/RELEASE_1_2.md), [launch readiness](docs/LAUNCH_READINESS.md).
-- Manifest: `SOURCE_MANIFEST.json` — version 1.2.0, distribution date 2026-11-30, base game commit `79edca1f254aa658809b6f72f9a74c35ec00327c`, file hashes and release provenance. Verify restored files against it (e.g. `shasum -a 256 <file>` on macOS).
+- Manifest: `SOURCE_MANIFEST.json` — source inventory, byte counts, file hashes and release provenance. Archived benchmark files retain their original measurements; a source hash does not establish a completed gameplay validation.
 - Coding-assistant support is acknowledged; source verification was performed on macOS — do not treat that as a completed Windows or Linux test.

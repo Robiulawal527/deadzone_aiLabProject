@@ -1,10 +1,10 @@
 # DEADZONE 3D AI: simple setup
 
-This is the complete game source for release 1.2.0, with setup documentation and two local-check improvements. The browser runs the 3D game; a Web Worker runs the shared Python AI through Pyodide. The native laboratory modules are separate from playable gameplay.
+This repository includes the game source, dependency locks, tests and setup scripts. The browser runs the 3D game; a Web Worker runs the shared Python AI through Pyodide. The native laboratory modules are separate from playable gameplay.
 
 ## 1. Install the tools
 
-- Install Node.js 24 LTS from https://nodejs.org/en/download. The project requires Node 22.18 or newer; `.nvmrc` records the Node version used for source verification.
+- Install Node.js 24 LTS from https://nodejs.org/en/download. The project requires Node 22.18 or newer; `.nvmrc` records the recommended development version. Install Git if you want to clone the repository.
 - Use Terminal on macOS/Linux or Command Prompt on Windows. Install this project's pnpm version:
 
 ```sh
@@ -15,9 +15,16 @@ pnpm --version
 
 Python is not needed to play the browser game. An internet connection is needed for dependency installation and the first Python AI startup, which loads pinned Pyodide 0.27.7 from jsDelivr. This package does not contain an offline copy of that runtime. No API key, paid service, database or environment file is required.
 
-## 2. Extract and run the game
+## 2. Clone and run the game
 
-Extract the source ZIP first. Open a terminal in the extracted `DEADZONE-3D-AI` folder, where `package.json` is located.
+For a new checkout:
+
+```sh
+git clone https://github.com/Robiulawal527/deadzone_aiLabProject.git
+cd deadzone_aiLabProject
+```
+
+If you already have the checkout, open a terminal in its folder containing `package.json`. A downloaded source ZIP also works after extraction; no extra source folders need to be downloaded separately.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -26,7 +33,9 @@ pnpm dev
 
 Open http://localhost:3000. Choose Quick play, wait for Python AI to be ready in the briefing, then click Start mission. Keep the terminal open. Press Ctrl+C there to stop the server.
 
-Use a desktop browser with WebGL2, keyboard and mouse. Chrome is the locally checked browser. Mobile touch gameplay is not implemented. Open the HTTP address rather than double-clicking an HTML file.
+Enable **Show AI Paths** in the briefing or pause screen to display the green player-to-extraction route. See [source restoration and validation](docs/SOURCE_RESTORATION.md) for the checks performed on this source.
+
+Use a desktop browser with WebGL2, keyboard and mouse. Historical browser checks are documented in the release notes; they do not establish current validation on every platform. Mobile touch gameplay is not implemented. Open the HTTP address rather than double-clicking an HTML file.
 
 ## 3. Build and run the production version
 
@@ -91,6 +100,7 @@ For notebooks, install `requirements-notebook.txt` into the same environment, th
 | `components/game/GameController.tsx` | Input, camera and AI coordination |
 | `lib/simulation.ts` | Movement, combat, waves, extraction and rewards |
 | `lib/world.ts` | Shared grid, terrain and collision |
+| `lib/zombie-pursuit.ts` | Zombie-to-player pursuit; see [the simple walkthrough](docs/ZOMBIE_PURSUIT.md) |
 | `public/python/ai.py` | Manual BFS, DFS, UCS, Greedy and A* used by worker and native tests |
 | `public/ai-worker.js` and `lib/ai.ts` | Browser Python initialization, requests and results |
 | `lib/audio.ts` and `components/game/AudioDirector.tsx` | Procedural sound, mix and event feedback |
@@ -110,9 +120,10 @@ For notebooks, install `requirements-notebook.txt` into the same environment, th
 
 ## Project links and provenance
 
+- Source repository: https://github.com/Robiulawal527/deadzone_aiLabProject
 - All public resources: https://deadzone-project-media.magicalferry64.chatgpt.site/
 - Play online: https://deadzone-3d-ai-uiu.magicalferry64.chatgpt.site/
 - Official pnpm installation guidance: https://pnpm.io/installation
 - Official Python virtual environment guidance: https://docs.python.org/3.13/library/venv.html
 
-The source ZIP includes code, dependency locks, tests, measured result files and study documentation. The recorded results are native benchmark evidence, not player training records. `SOURCE_MANIFEST.json` records the distribution's file hashes. Coding-assistant support is acknowledged; explain genuine individual contributions during the viva. Source verification was performed on macOS; do not treat that as a completed Windows or Linux test.
+The repository and source ZIP include code, dependency locks, tests, archived result files and study documentation. The recorded results are native benchmark evidence, not player training records. `SOURCE_MANIFEST.json` records file hashes and provenance; hashes do not establish completed runtime validation. Coding-assistant support is acknowledged; explain genuine individual contributions during the viva. Historical macOS verification does not establish a completed Windows or Linux test.

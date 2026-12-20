@@ -595,6 +595,7 @@ function Weapon() {
 export default function World({ preview = false }: { preview?: boolean }) {
   const zombies = useGame((s) => s.zombies),
     showPaths = useGame((s) => s.showPaths),
+    playerPath = useGame((s) => s.playerPath),
     tracer = useGame((s) => s.tracer),
     enemyTracer = useGame((s) => s.enemyTracer);
   return (
@@ -645,6 +646,15 @@ export default function World({ preview = false }: { preview?: boolean }) {
             {zombies.map((z) => (
               <ZombieMesh key={z.id} id={z.id} />
             ))}
+            {showPaths && playerPath.length > 1 && (
+              <Line
+                points={playerPath.map((p) => [p[1] * UNIT, 0.12, p[0] * UNIT])}
+                color="#b8ff79"
+                lineWidth={2}
+                transparent
+                opacity={0.9}
+              />
+            )}
             {showPaths &&
               zombies.map(
                 (z) =>

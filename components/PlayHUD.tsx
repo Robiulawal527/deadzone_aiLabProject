@@ -19,7 +19,7 @@ function MiniMap() {
   return (
     <div
       className="radar"
-      aria-label="Mini-map: white player, red enemies, green supplies, cyan extraction"
+      aria-label="Mini-map: white player, red enemies, green supplies and extraction route, cyan extraction"
     >
       <div className="radar-grid">
         {grid.flatMap((row, r) =>
@@ -33,6 +33,11 @@ function MiniMap() {
             );
             const player = r === s.player[0] && c === s.player[1];
             const extraction = r === evacuation[0] && c === evacuation[1];
+            const onPlayerPath =
+              s.showPaths &&
+              s.playerPath.some(
+                ([pathRow, pathColumn]) => pathRow === r && pathColumn === c,
+              );
             const color = player
               ? "#ffffff"
               : zombie
@@ -41,9 +46,11 @@ function MiniMap() {
                   ? "#b4ff7a"
                   : extraction
                     ? "#6bdffb"
-                    : !terrain
-                      ? "#455c67"
-                      : "#172d39";
+                    : onPlayerPath
+                      ? "#b4ff7a"
+                      : !terrain
+                        ? "#455c67"
+                        : "#172d39";
             return <i key={`${r}-${c}`} style={{ background: color }} />;
           }),
         )}
@@ -51,7 +58,7 @@ function MiniMap() {
       <span>
         WHITE: YOU · RED: HOSTILES
         <br />
-        GREEN: SUPPLIES · CYAN: EXIT
+        GREEN: SUPPLIES{s.showPaths ? " / ROUTE" : ""} · CYAN: EXIT
       </span>
     </div>
   );
@@ -725,6 +732,16 @@ export default function PlayHUD() {
                     }}
                   />{" "}
                   Game sounds
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={s.showPaths}
+                    onChange={(event) =>
+                      s.set({ showPaths: event.target.checked, playerPath: [] })
+                    }
+                  />{" "}
+                  Show AI Paths
                 </label>
                 <label>
                   LOOK · {s.sensitivity.toFixed(1)}×

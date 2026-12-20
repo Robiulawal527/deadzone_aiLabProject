@@ -1,5 +1,5 @@
 SOURCE: tests/test_search.py
-SHA256: fbd18e5303242aed89f9c59a68c777ca884c9753d18e1a44424df40260345143
+SHA256: 82c300926834a284c61fd8ffbc3ea9769be0a3efed8863b26cf0e28e8dce2e0e
 PURPOSE: the test search module
 STUDY COPY ONLY — open the original source to run or edit the project.
 
@@ -91,3 +91,31 @@ STUDY COPY ONLY — open the original source to run or edit the project.
 0086 | def test_unknown_algorithm_is_not_silently_replaced():                                               | EXPLANATION: Begin a named reusable function; parameters provide its input values.
 0087 |     with pytest.raises(ValueError):  # The selected method is part of the academic experiment.       | EXPLANATION: The selected method is part of the academic experiment.
 0088 |         search([[1]], [0, 0], [0, 0], 'unknown')  # A fallback would invalidate fair comparisons.    | EXPLANATION: A fallback would invalidate fair comparisons.
+0089 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0090 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0091 | def test_max_expansions_bound_returns_failure_without_inventing_a_path():                            | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0092 |     grid = [[1] * 8 for _ in range(8)]  # A solvable grid, so a cut-off is a real bound.             | EXPLANATION: A solvable grid, so a cut-off is a real bound.
+0093 |     result = search(grid, [0, 0], [7, 7], 'astar', max_expansions=3)                                 | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0094 |     assert not result.success and result.path == []  # Never report a partial route as a solution.   | EXPLANATION: Never report a partial route as a solution.
+0095 |     assert result.nodes_expanded == 3 and result.path_cost == 0  # Only real expansions are counted. | EXPLANATION: Only real expansions are counted.
+0096 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0097 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0098 | def test_max_expansions_is_validated():                                                              | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0099 |     with pytest.raises(ValueError):  # A negative bound cannot be honored.                           | EXPLANATION: A negative bound cannot be honored.
+0100 |         search([[1, 1]], [0, 0], [0, 1], 'astar', max_expansions=-1)                                 | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0101 |     with pytest.raises(ValueError):  # Booleans are integers in Python but not a meaningful limit.   | EXPLANATION: Booleans are integers in Python but not a meaningful limit.
+0102 |         search([[1, 1]], [0, 0], [0, 1], 'astar', max_expansions=True)                               | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0103 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0104 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0105 | def test_worker_batch_can_carry_a_max_expansions_bound():                                            | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0106 |     payload = {'grid': [[1] * 8 for _ in range(8)],                                                  | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0107 |                'requests': [{'start': [0, 0], 'goal': [7, 7]}],                                      | EXPLANATION: Continue the surrounding the test search module definition; read this line together with its enclosing function.
+0108 |                'max_expansions': 2}  # The worker forwards the whole JSON payload unchanged.         | EXPLANATION: The worker forwards the whole JSON payload unchanged.
+0109 |     result = json.loads(batch_json(json.dumps(payload)))[0]                                          | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0110 |     assert result['success'] is False and result['path'] == []                                       | EXPLANATION: Set the displayed field or configuration value used by the test search module.
+0111 |     assert result['nodes_expanded'] == 2  # The optional bound reaches the same Python search.       | EXPLANATION: The optional bound reaches the same Python search.
+0112 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0113 |                                                                                                      | EXPLANATION: Blank line separates related ideas; it performs no operation.
+0114 | def test_malformed_batch_payload_is_rejected():                                                      | EXPLANATION: Begin a named reusable function; parameters provide its input values.
+0115 |     with pytest.raises(ValueError):  # A missing requests list is an explainable error.              | EXPLANATION: A missing requests list is an explainable error.
+0116 |         batch_json(json.dumps({'grid': [[1]]}))                                                      | EXPLANATION: Call the displayed object's method as part of the test search module.

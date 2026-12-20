@@ -8,6 +8,7 @@
     "start": "node scripts/serve.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:navigation": "node --experimental-strip-types tests/navigation.test.mjs",
+    "test:pursuit": "node --experimental-strip-types tests/zombie-pursuit.test.mjs",
     "test:gameplay": "node --experimental-strip-types tests/gameplay.test.mjs",
     "check": "node scripts/check.mjs",
     "test:storage": "node --experimental-strip-types tests/persistence.test.mjs",

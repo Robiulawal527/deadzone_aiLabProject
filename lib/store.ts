@@ -1,5 +1,5 @@
 import { create } from "zustand"; // Subscribe React components to shared game state.
-import type { Algorithm } from "./ai"; // Restrict search selection to manually implemented Python algorithms.
+import type { Algorithm, Cell } from "./ai"; // Restrict search selection to manually implemented Python algorithms.
 import { createMission } from "./simulation.ts"; // Use the same initial rules as the headless acceptance tests.
 import type { Mission } from "./simulation.ts"; // Separate game rules from browser presentation settings.
 export type { Zombie } from "./simulation.ts"; // Preserve the renderer's simple type import.
@@ -11,6 +11,7 @@ type State = Mission & {
   difficulty: string; // The selected zombie-speed preset.
   count: number; // The chosen initial enemy population.
   showPaths: boolean; // Whether the renderer should draw Python's returned routes.
+  playerPath: Cell[]; // Optional Python route from the player to extraction.
   consent: boolean; // Logging is disabled until the user explicitly opts in.
   playing: boolean; // False during the briefing, pause or a terminal screen.
   locked: boolean; // Whether browser pointer capture is currently active.
@@ -32,6 +33,7 @@ export const useGame = create<State>((set) => ({
   difficulty: "Normal", // Choose the balanced initial speed preset.
   count: 3, // Progress through three, four and five enemies by default.
   showPaths: false, // Keep the normal game view clear until visualization is requested.
+  playerPath: [], // Do not display a route before Python has calculated it.
   consent: false, // Never collect research records without opt-in.
   playing: false, // The Start button must explicitly begin simulation.
   locked: false, // Mouse capture is optional and initially disabled.
@@ -51,5 +53,6 @@ export const useGame = create<State>((set) => ({
       playing: false, // Freeze the simulation until Start is pressed.
       locked: false, // A restart must never assume the cursor is still captured.
       aiStatus: "Loading Python…", // Let the controller report actual readiness for this run.
+      playerPath: [], // A route from a previous mission must never appear in a new run.
     })),
 }));

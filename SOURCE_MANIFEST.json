@@ -15,13 +15,13 @@
   "files": [
     {
       "path": ".github/workflows/quality.yml",
-      "bytes": 572,
-      "sha256": "55d46d4e02afe9362d708043f610c38a152e330a2dc7662f821cb7a1583bd700"
+      "bytes": 566,
+      "sha256": "51d5864f33184ebb63289630ca1e983c50880bd4cff4cbc7058bbf2eaf5f88b6"
     },
     {
       "path": ".gitignore",
-      "bytes": 101,
-      "sha256": "5c6f0ca7e9df29392ebb76e6f0327eb3a29231de0e62fccb3ab0f506883515ba"
+      "bytes": 150,
+      "sha256": "839249fba764b487c1d419fbec1426817057fe5b793f5399e26e64aacfc52571"
     },
     {
       "path": ".nvmrc",
@@ -34,14 +34,19 @@
       "sha256": "89c76143ffe744b9048dcc4bbc66acc76786f847426243237382405e04c5f717"
     },
     {
+      "path": "LICENSE",
+      "bytes": 1068,
+      "sha256": "6a2e5ddf9fe33416413e677f9bd2df18a1d349a6df549aecb9d6e17fc472eec1"
+    },
+    {
       "path": "README.md",
-      "bytes": 10472,
-      "sha256": "9498d680a96be8a927bd192d4826f5aa3bf811260b4929871e595cbdb1c816f3"
+      "bytes": 27169,
+      "sha256": "f68d8f4c8ff5e86c42fc3178c1b1cc32b00b3431e3e5fde3bf25d63c0079ffbb"
     },
     {
       "path": "SETUP.md",
-      "bytes": 6494,
-      "sha256": "47a472ed1dd6b88efd674f7d791c9b5dbc29671ec847d1fa9db78dcd1269146a"
+      "bytes": 7245,
+      "sha256": "95276ba308cc749b2db037905dfa95525c4d166b392e1a1532fefad50b3daa97"
     },
     {
       "path": "app/error.tsx",
@@ -95,28 +100,28 @@
     },
     {
       "path": "components/PlayHUD.tsx",
-      "bytes": 24396,
-      "sha256": "5dddaa763efd2043f4f919310ff46f39ada4276ef4b9a6f909babbfd9693d4bf"
+      "bytes": 25085,
+      "sha256": "98a351c086e5cb7542606c1ddeb879176e4110f3c39d695d1bc299394c16a72f"
     },
     {
       "path": "components/World.tsx",
-      "bytes": 21618,
-      "sha256": "c51d4d6c31dd1b25db46719b58716e5dae8d503fb33c5f122590a198e92b30e5"
+      "bytes": 22615,
+      "sha256": "278b1e1f3772db31865641675f8d5786075f93fd05adc5f362bc512a51b41183"
     },
     {
       "path": "components/game/AudioDirector.tsx",
-      "bytes": 5861,
-      "sha256": "18179f12427ef409872622e60906bd19f742d32338e27c6c7f40f8747a3458de"
+      "bytes": 6541,
+      "sha256": "d83f4a8bfa7e95eddcdc632c3e4a688f4f2186bda2ff3426d62c41d0cf261b06"
     },
     {
       "path": "components/game/CombatEffects.tsx",
-      "bytes": 2956,
-      "sha256": "f67d4122a6517abcd06e1ffc9d1d744e1f0a6caca5b5f8fe2c9695b5124709ee"
+      "bytes": 3156,
+      "sha256": "935545448c1705a7bcb0c37ad291b8bd0b7a414eb3f326b44b6c00da37f377da"
     },
     {
       "path": "components/game/GameController.tsx",
-      "bytes": 17782,
-      "sha256": "0bfea83578831ce48647681057b81c53a444993b17a9f3008ad9f996af0c360b"
+      "bytes": 19776,
+      "sha256": "770f1a244edfdc188f77ca14f73a44dd48e605b4f512328e646c7221f4e9ad53"
     },
     {
       "path": "components/game/GraphicsFallback.tsx",
@@ -209,6 +214,11 @@
       "sha256": "9c865b306ecc382fd54e211311a5c33172b05c7e5873b3245aa3d6d3d44d5251"
     },
     {
+      "path": "docs/SOURCE_RESTORATION.md",
+      "bytes": 3299,
+      "sha256": "a0b8949fc2fa802c0fd907fad2c2a29cb2080802c158af29153b29269a1c06de"
+    },
+    {
       "path": "docs/TEAM_CONTRIBUTIONS.md",
       "bytes": 829,
       "sha256": "2abb164020ae6f89c06ca3b351efcaa04266fce73b8d6d156f6c8c238ac03585"
@@ -219,9 +229,19 @@
       "sha256": "a71527bea040f375afae3a5203d7c6d12d6ce6da73032855cfff1077810930dc"
     },
     {
+      "path": "docs/ZOMBIE_PURSUIT.md",
+      "bytes": 4149,
+      "sha256": "a9e4f1f81f722b48506e5df6940eeace1cfe68753b6b918683a91501e3129165"
+    },
+    {
+      "path": "docs/ZOMBIE_PURSUIT_BN.md",
+      "bytes": 24591,
+      "sha256": "0f96015878c93658b51ef434acef1c96124285069932a6cb6d6a53b8657f6b49"
+    },
+    {
       "path": "docs/code-walkthrough/README.md",
-      "bytes": 5636,
-      "sha256": "f3cbfe6a498c6e0075481fce345567bb0cf076829fabc9331950200f0e8b0f50"
+      "bytes": 5886,
+      "sha256": "20c1e1772e1324c27e82e34c38d063231d7ae85d6a32841ba75c7cbfb594e294"
     },
     {
       "path": "docs/code-walkthrough/app__error.tsx.annotated.txt",
@@ -270,28 +290,28 @@
     },
     {
       "path": "docs/code-walkthrough/components__PlayHUD.tsx.annotated.txt",
-      "bytes": 155088,
-      "sha256": "07670dd98f30967b90e154951ebc5cfed63e04002d899d0fc129e79f1bf1de5b"
+      "bytes": 159016,
+      "sha256": "2427fe5730db989144fcebf200d4dc91175516b9779965327767cba3c3857c4b"
     },
     {
       "path": "docs/code-walkthrough/components__World.tsx.annotated.txt",
-      "bytes": 139628,
-      "sha256": "33663b37809b7239dc4a9deedbde7f2594f4dbdbe60d83d6cf172ad6def10248"
+      "bytes": 144667,
+      "sha256": "77bb78ebad6d07a83b9813a008bd15260566ecd03fe4c2da13cd120b7c024dd3"
     },
     {
       "path": "docs/code-walkthrough/components__game__AudioDirector.tsx.annotated.txt",
-      "bytes": 40109,
-      "sha256": "16a84b5b550ade67a468e7f7705e65478fde8062e5a475160b44a608e9139771"
+      "bytes": 45144,
+      "sha256": "1cd5542e56f55978015f29d27c0aef238c0ea483a7c1dbc026896c14cb2629d6"
     },
     {
       "path": "docs/code-walkthrough/components__game__CombatEffects.tsx.annotated.txt",
-      "bytes": 17033,
-      "sha256": "1cc0df5427e47a82fc6761a815cb5336efad3976467278dd57b3724a942b4973"
+      "bytes": 17155,
+      "sha256": "a3bcb4101b9d400d6dda4bc1564b7992fd13e73bdf45b08044c05fed0518e39a"
     },
     {
       "path": "docs/code-walkthrough/components__game__GameController.tsx.annotated.txt",
-      "bytes": 63712,
-      "sha256": "20a6a64a766eb3d2455fce1964dcc45383afcd7622a7e66fe4f26d3004da3b9b"
+      "bytes": 71330,
+      "sha256": "c4960b6af82df9198be56de24519c78fc1eb16ed5de7622c8ae4b715dfe7ccac"
     },
     {
       "path": "docs/code-walkthrough/components__game__GraphicsFallback.tsx.annotated.txt",
@@ -320,8 +340,8 @@
     },
     {
       "path": "docs/code-walkthrough/lib__audio.ts.annotated.txt",
-      "bytes": 115311,
-      "sha256": "4c5dc3bc7e36abefe3d3875012b0b1add22ad9f476e029356f0d71f6b9eef94d"
+      "bytes": 116742,
+      "sha256": "78f43271b58928ecfae8f5c53f5288da7503a3a10d58190ab6716b0847e6ffc0"
     },
     {
       "path": "docs/code-walkthrough/lib__persistence.ts.annotated.txt",
@@ -330,18 +350,23 @@
     },
     {
       "path": "docs/code-walkthrough/lib__simulation.ts.annotated.txt",
-      "bytes": 129314,
-      "sha256": "67d84817bda8b25a300b4a99ec6baaa83239d286c18fd8293c80c0ebc58948d3"
+      "bytes": 142312,
+      "sha256": "f25bea2526f1fa069e270c932563a0bb9dd1e1651aa186deb2e05692bd24cb71"
     },
     {
       "path": "docs/code-walkthrough/lib__store.ts.annotated.txt",
-      "bytes": 10242,
-      "sha256": "559474a2307ae69c5beeb4fb6176b835192af856b6a73e1da02dcab76d332d0c"
+      "bytes": 10790,
+      "sha256": "75175a1e15902180e7e393672de69f03bf30051d9259e6452a4c57d8c3e5ca81"
     },
     {
       "path": "docs/code-walkthrough/lib__world.ts.annotated.txt",
       "bytes": 17202,
       "sha256": "39ac36c97288872872da2d85bcb36565af619468965a21e6899e54e8f285d335"
+    },
+    {
+      "path": "docs/code-walkthrough/lib__zombie-pursuit.ts.annotated.txt",
+      "bytes": 17942,
+      "sha256": "5b3831dd22708a47a09cd55f923caccced351947ab96058a6d99d6a432415163"
     },
     {
       "path": "docs/code-walkthrough/public__ai-worker.js.annotated.txt",
@@ -350,8 +375,8 @@
     },
     {
       "path": "docs/code-walkthrough/public__python__ai.py.annotated.txt",
-      "bytes": 25068,
-      "sha256": "db8b176df4f5efbaf365ae8f4762494d541bbce048de54883e5e47a56b94a90f"
+      "bytes": 28864,
+      "sha256": "6a51170766cf2d154b913ba3cdb9c769d0e7fe85becbbe58e496e0705d27516a"
     },
     {
       "path": "docs/code-walkthrough/python__advanced.py.annotated.txt",
@@ -365,18 +390,18 @@
     },
     {
       "path": "docs/code-walkthrough/scripts__check.mjs.annotated.txt",
-      "bytes": 4336,
-      "sha256": "5d82474116b50d5c1fb4ccebefa7bfc29d6bd1bb17ef11a1512ba550344a7766"
+      "bytes": 4566,
+      "sha256": "1b20dd984d612f69896bee4893bc0c1c64c82e82b966c2370ae4bc2c05926230"
     },
     {
       "path": "docs/code-walkthrough/scripts__generate_study_guide.py.annotated.txt",
-      "bytes": 22698,
-      "sha256": "a7bfc3db9aaeb3c6e30f26991527712834fb8286ede4b3a31e085d5f370e8da1"
+      "bytes": 22948,
+      "sha256": "6d2f7c136e56b852f79a0c1d14c04517ab89d1038ea976167aa58cecbc5b3229"
     },
     {
       "path": "docs/code-walkthrough/scripts__package_release.py.annotated.txt",
-      "bytes": 4841,
-      "sha256": "1904090b0e6ebf73321f927fc51b17b8f38ff0b28aa3e7562e323df8895ed310"
+      "bytes": 4864,
+      "sha256": "8140987be49d3b8493068d5c9dca3e868775cf71187745297b0c32c6cbd5e010"
     },
     {
       "path": "docs/code-walkthrough/scripts__serve.mjs.annotated.txt",
@@ -395,8 +420,8 @@
     },
     {
       "path": "docs/code-walkthrough/tests__gameplay.test.mjs.annotated.txt",
-      "bytes": 54737,
-      "sha256": "6cdc41d785ebded8dbe8062e6822d2fa50f9db8ceb76fd69acf8f8a0f6bcb702"
+      "bytes": 63913,
+      "sha256": "d62ab0ab2d37b875560eda20a83813aed5ead6b5f3296f6752ae7895f5dfae3c"
     },
     {
       "path": "docs/code-walkthrough/tests__navigation.test.mjs.annotated.txt",
@@ -410,8 +435,8 @@
     },
     {
       "path": "docs/code-walkthrough/tests__rewards.test.mjs.annotated.txt",
-      "bytes": 63533,
-      "sha256": "54675dd28c9cd6c3ae77125281e2f459d59693b6732f40db6c7f8b8d65b7377d"
+      "bytes": 65373,
+      "sha256": "1f6552a0893839dcd17aa9c292082d99860db810f7b445eccd47cef734030c1a"
     },
     {
       "path": "docs/code-walkthrough/tests__server.test.mjs.annotated.txt",
@@ -425,8 +450,13 @@
     },
     {
       "path": "docs/code-walkthrough/tests__test_search.py.annotated.txt",
-      "bytes": 16661,
-      "sha256": "91db14ba4fed424e7874d266dfe5537242f04c4aa1c8f199b44bf899c4fd7e7d"
+      "bytes": 21913,
+      "sha256": "59f12e279911be388d9c1e1c809ddf865386cbe96fea18e9a2eee8451849f8cb"
+    },
+    {
+      "path": "docs/code-walkthrough/tests__zombie-pursuit.test.mjs.annotated.txt",
+      "bytes": 33726,
+      "sha256": "72441d919218bfa678938bf8da42b317bf49917466294ed703b7f6f6c3be9d02"
     },
     {
       "path": "lib/ai.ts",
@@ -435,8 +465,8 @@
     },
     {
       "path": "lib/audio.ts",
-      "bytes": 14472,
-      "sha256": "9f640f7a81d75db4989335ab513b6f24fad0fc790593d8df30eb6de0259a4b86"
+      "bytes": 14961,
+      "sha256": "f49057fb30a00e6b26e051d7034b6c27f530e43320e27f554e10faa45bf52bf8"
     },
     {
       "path": "lib/persistence.ts",
@@ -445,18 +475,23 @@
     },
     {
       "path": "lib/simulation.ts",
-      "bytes": 34071,
-      "sha256": "4657fb0d5a03200e8e357aba21ec34cfd6cf520d2b311e33e45bbc7fd827fb13"
+      "bytes": 38219,
+      "sha256": "019b1c7c4cc7796a9ea32d1751dbcb3fc339e07e38da271714c2db47fcddab16"
     },
     {
       "path": "lib/store.ts",
-      "bytes": 3714,
-      "sha256": "43b360d2c3828f2b462ed5c7fa0362d3174e61de8c73ecc7636f8cfa8a13127f"
+      "bytes": 3964,
+      "sha256": "84ee9fadf6718a68faf33ff0051cdbcbadb5983ab5de6f600fdfae26b941820e"
     },
     {
       "path": "lib/world.ts",
       "bytes": 3452,
       "sha256": "01852f75a4c403dc61b6caa61112bc23816207546872ab15bce50d6628c9b0df"
+    },
+    {
+      "path": "lib/zombie-pursuit.ts",
+      "bytes": 7828,
+      "sha256": "eab2d48bb2549d090bb65d5b65e42a0903e4eaeeacf93d31fb3a2ea483ebcece"
     },
     {
       "path": "next-env.d.ts",
@@ -485,8 +520,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 1467,
-      "sha256": "de3fcbf29ad82fce7475141421510dfffe9e86d30c22b2a8bf068a20ebb4208e"
+      "bytes": 1552,
+      "sha256": "16671a97d23845932fbc9ff80ba6425d14efecbd3a82fdcd32c2bfb4193d63f5"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -505,8 +540,8 @@
     },
     {
       "path": "public/python/ai.py",
-      "bytes": 9556,
-      "sha256": "d8f5abc17aa9a94d03d32cbc3b7470ecac95e65163d16e6ae5eeacf1358a2d52"
+      "bytes": 10618,
+      "sha256": "9f9f3f569d1839d8c232a7ce5cfc3e613e17854fa30e2541c57a59daa901a600"
     },
     {
       "path": "public/results/SUMMARY.md",
@@ -715,18 +750,18 @@
     },
     {
       "path": "scripts/check.mjs",
-      "bytes": 1276,
-      "sha256": "c2b61b72eb9163c6fffe5ae73d0881d9173e157166a6e2bb145001739263d653"
+      "bytes": 1353,
+      "sha256": "6a587b887f06441c57184fe53803bd00f2f01ae230bbc2cc9c7a7842e2651e77"
     },
     {
       "path": "scripts/generate_study_guide.py",
-      "bytes": 8901,
-      "sha256": "a6154157bcb6ef45a278dec701ae9b1d244dc9dd2f4d85d249971bde92c03f77"
+      "bytes": 9007,
+      "sha256": "4997af1334fd519467893d883b43c10a4b6a0714617e17f7f4d32dcf7b632b54"
     },
     {
       "path": "scripts/package_release.py",
-      "bytes": 2102,
-      "sha256": "ef0df74aa87bf7aa3f9f2acd33a3726223c951fc368dcb913700f39ebbd7511b"
+      "bytes": 2125,
+      "sha256": "d13afb70c1297b88294919084d526d16bfa619b8ea0107b09c45fcf73d69c1e1"
     },
     {
       "path": "scripts/serve.mjs",
@@ -745,8 +780,8 @@
     },
     {
       "path": "tests/gameplay.test.mjs",
-      "bytes": 8165,
-      "sha256": "dc6c89c9b2563fbea49be6b792ccf5280270bf2580c07cc3325dc40cc93e855c"
+      "bytes": 10084,
+      "sha256": "487a1f57bdf5caf52a50c3cf02207962d30c5654c185c67b657e709173f793b6"
     },
     {
       "path": "tests/navigation.test.mjs",
@@ -760,8 +795,8 @@
     },
     {
       "path": "tests/rewards.test.mjs",
-      "bytes": 7732,
-      "sha256": "4e9f809eeca5a2b459dc1ce95adbdd351437b624366320e94b89b0b9f437df97"
+      "bytes": 7935,
+      "sha256": "54208737753cf7e4317f3b3983b3e252563dbf4e2300772b15abb894ba560bdf"
     },
     {
       "path": "tests/server.test.mjs",
@@ -775,13 +810,34 @@
     },
     {
       "path": "tests/test_search.py",
-      "bytes": 5725,
-      "sha256": "fbd18e5303242aed89f9c59a68c777ca884c9753d18e1a44424df40260345143"
+      "bytes": 7188,
+      "sha256": "82c300926834a284c61fd8ffbc3ea9769be0a3efed8863b26cf0e28e8dce2e0e"
+    },
+    {
+      "path": "tests/zombie-pursuit.test.mjs",
+      "bytes": 6583,
+      "sha256": "07ae7d08f22445a2385fe66ac45f8ce8de7a1fad75ae9868a52e636cae82dc02"
     },
     {
       "path": "tsconfig.json",
       "bytes": 798,
       "sha256": "32f044115a52f46b931dfed9f4e16be6aa91a80e46a1f7d07c8651cf903def35"
     }
-  ]
+  ],
+  "inventory_date": "2026-12-20",
+  "restored_from_commit": "8df545dc8a74ae9addca93d41842506365a51706",
+  "inventory_notes": "Hashes describe this source checkout. Original distribution and restoration metadata retain their historical provenance. Archived measurements were not regenerated.",
+  "restoration_updates": [
+    "Restored complete game, shared Python AI, native extensions, tests and documentation from PR #2",
+    "Integrated player-to-extraction route visualization from PR #1 without replacing PR #2 gameplay changes",
+    "Corrected clone/setup instructions, pnpm CI configuration and local gameplay-log exclusions",
+    "Regenerated exact-source study copies and recomputed this source inventory"
+  ],
+  "pursuit_refactor": {
+    "base_commit": "7db521fcbf59b7857e495dff6aa700d7b35e382b",
+    "module": "lib/zombie-pursuit.ts",
+    "walkthrough": "docs/ZOMBIE_PURSUIT.md",
+    "notes": "Existing zombie-to-player behavior extracted into testable endpoint and route-application helpers; search remains in shared Python.",
+    "bangla_walkthrough": "docs/ZOMBIE_PURSUIT_BN.md"
+  }
 }

@@ -36,6 +36,7 @@ export type Mission = {
   stamina: number; // Sprint energy, kept between zero and 100.
   sprintExhausted: boolean; // Holding Shift after exhaustion waits for a useful recovery instead of alternating speed each frame.
   ammo: number; // Rounds currently loaded in the rifle.
+  weapon: WeaponName; // Current firearm; final level upgrades to AK47.
   collected: number; // Number of distinct supply crates already collected.
   kills: number; // Number of eliminated zombies.
   wave: number; // Current wave, from one to REQUIRED_WAVES.
@@ -81,21 +82,45 @@ export type Mission = {
   tracer: { from: number[]; to: number[]; ttl: number } | null; // Short-lived bullet line.
   enemyTracer: { from: number[]; to: number[]; ttl: number } | null; // Short-lived incoming enemy fire.
   enemyShots: number; // Count of real enemy shots, so headshot cadence is earned and explainable.
+  enemyRangedCooldown: number; // Global cooldown for hostile ranged fire.
 };
 
-export const MAGAZINE = 18; // The rifle can hold eighteen rounds.
+export const MAGAZINE = 18; // Default rifle magazine size.
 export const COMBO_SECONDS = 6; // Fast eliminations earn a streak, but waiting safely does not.
 export const REQUIRED_WAVES = 3; // Clearing all three waves is required for extraction.
 const RELOAD_SECONDS = 1.25; // Reloading takes time rather than instantly refilling ammunition.
-const SHOT_INTERVAL = 0.2; // The rifle fires at most five rounds per second.
 const SHOT_RANGE = 55; // Bullets are limited to a finite range in metres.
-const BODY_DAMAGE = 35; // Two body hits defeat a 60-health zombie.
-const HEAD_DAMAGE = 70; // One head hit defeats a 60-health zombie.
 const BODY_HEIGHT = 1.78; // A hit above this height counts as a headshot.
-const ENEMY_RANGE = 12; // Zombies fire only inside twelve metres, outside melee reach.
+
+export type WeaponName = "rifle" | "ak47";
+type WeaponProfile = {
+  name: WeaponName;
+  magazine: number;
+  interval: number;
+  bodyDamage: number;
+  headDamage: number;
+};
+const RIFLE: WeaponProfile = {
+  name: "rifle",
+  magazine: 18,
+  interval: 0.2,
+  bodyDamage: 35,
+  headDamage: 70,
+};
+const AK47: WeaponProfile = {
+  name: "ak47",
+  magazine: 30,
+  interval: 0.1, // Auto fire in the final level.
+  bodyDamage: 28,
+  headDamage: 58,
+};
+export function weaponForWave(wave: number): WeaponProfile {
+  return wave >= REQUIRED_WAVES ? AK47 : RIFLE; // Final level unlocks the AK47.
+}
+const ENEMY_RANGE = 8; // Zombies fire inside eight metres when they can see the player.
 const ENEMY_BODY_DAMAGE = 10; // A landed hostile round costs ten health.
 const ENEMY_HEAD_DAMAGE = 20; // Every third landed hostile round is an aimed head hit.
-const ENEMY_FIRE_COOLDOWN = 2.4; // One agent cannot spam the player with rifle fire.
+const ENEMY_FIRE_COOLDOWN = 3.2; // One agent cannot spam the player with rifle fire.
 const NO_INPUT: Movement = { forward: 0, right: 0, sprint: false, jump: false }; // Safe default for simulations.
 
 function canAct(s: Mission): boolean {
@@ -153,7 +178,8 @@ export function createMission(count = 3): Mission {
     health: 100, // Begin with full health.
     stamina: 100, // Begin with full sprint energy.
     sprintExhausted: false, // A new mission starts with sprinting available.
-    ammo: MAGAZINE, // Equip a loaded rifle.
+    ammo: RIFLE.magazine, // Equip a loaded rifle.
+    weapon: "rifle", // Final level upgrades this to an AK47.
     collected: 0, // No supplies are collected at the start.
     kills: 0, // Reset the elimination counter.
     wave: 1, // Begin with the first wave.
@@ -206,6 +232,7 @@ export function createMission(count = 3): Mission {
     tracer: null, // There is no bullet effect before the first shot.
     enemyTracer: null, // No incoming round exists before an enemy fires.
     enemyShots: 0, // No hostile shot has occurred at the start of a run.
+    enemyRangedCooldown: 0,
   };
 }
 
@@ -243,7 +270,9 @@ function awardWaveClear(
   const points = 200 + s.wave * 100; // Later waves earn 300, 400 and 500 points respectively.
   s.waveCleared = s.wave; // Record the award before any later frame can check it again.
   addPoints(s, "waves", points); // Keep clear rewards separate from elimination points.
-  s.ammo = MAGAZINE;
+  const weapon = weaponForWave(s.wave);
+  s.weapon = weapon.name;
+  s.ammo = weapon.magazine;
   s.reloading = 0; // A clear wave gives the player a ready weapon immediately.
   s.health = Math.min(100, s.health + 15); // Every wave, including the final one, restores bounded health.
   showReward(
@@ -297,7 +326,8 @@ export function missionSummary(s: Mission) {
 }
 
 export function reload(s: Mission): boolean {
-  if (!canAct(s) || s.reloading > 0 || s.ammo >= MAGAZINE) return false; // Ignore invalid or redundant reloads.
+  const weapon = weaponForWave(s.wave);
+  if (!canAct(s) || s.reloading > 0 || s.ammo >= weapon.magazine) return false; // Ignore invalid or redundant reloads.
   s.reloading = RELOAD_SECONDS; // Start a timed reload; ammunition is not available yet.
   notify(s, "Reloading…"); // Explain why firing is temporarily blocked.
   return true; // Let the controller play the reload sound once.
@@ -351,7 +381,7 @@ export function shoot(
   }
   s.ammo--; // Every real shot consumes one round, even if it misses.
   s.shotsFired++; // Track only a real emitted shot for the accuracy statistic.
-  s.cooldown = SHOT_INTERVAL; // Start the delay before the next shot.
+  s.cooldown = weaponForWave(s.wave).interval; // AK47 fires faster in the final level.
   s.recoil = 1; // Trigger the weapon's recoil animation.
   const direction = [
     -Math.sin(s.yaw) * Math.cos(s.pitch),
@@ -399,7 +429,8 @@ export function shoot(
   if (!target) return "miss"; // The round is spent but no enemy takes damage.
   s.shotsHit++; // A wall-blocked or missed round never reaches this line.
   const headshot = s.y + direction[1] * best > BODY_HEIGHT; // The intersection height determines head versus body damage.
-  target.health -= headshot ? HEAD_DAMAGE : BODY_DAMAGE; // Apply one clearly documented damage value.
+  const weapon = weaponForWave(s.wave);
+  target.health -= headshot ? weapon.headDamage : weapon.bodyDamage; // Apply the active weapon's documented damage.
   target.hurt = 0.22; // Flash the enemy to confirm the hit visually.
   s.hit = 0.2; // Flash the crosshair hit marker as separate feedback.
   if (target.health > 0) return "hit"; // A living enemy remains available for the second shot.
@@ -479,8 +510,9 @@ export function interact(s: Mission): boolean {
     addPoints(s, "supplies", 150); // Award the documented distinct-crate score.
     showReward(s, "SUPPLY SECURED", 150); // Give exploration an immediate positive reward too.
     s.health = Math.min(100, s.health + 25); // Restore health without exceeding the maximum.
-    s.ammo = Math.min(MAGAZINE, s.ammo + 6); // A crate also tops up the rifle, bounded by magazine capacity.
-    if (s.ammo === MAGAZINE) s.reloading = 0; // A full magazine makes an in-progress reload pointless.
+    const weapon = weaponForWave(s.wave);
+    s.ammo = Math.min(weapon.magazine, s.ammo + 6); // A crate tops up the active weapon, bounded by magazine capacity.
+    if (s.ammo === weapon.magazine) s.reloading = 0; // A full magazine makes an in-progress reload pointless.
     notify(s, "SUPPLY SECURED · +25 HEALTH · +6 ROUNDS"); // Confirm both restored resources.
     return true; // The caller may play pickup audio.
   }
@@ -529,6 +561,7 @@ export function tick(
     "recoil",
     "damageFlash",
     "attackCooldown",
+    "enemyRangedCooldown",
     "messageTime",
     "grace",
     "comboTime",
@@ -550,8 +583,10 @@ export function tick(
     // Ammunition must remain unavailable throughout the reload.
     s.reloading = Math.max(0, s.reloading - dt); // Count the reload timer down safely.
     if (s.reloading === 0) {
-      s.ammo = MAGAZINE;
-      notify(s, "Weapon ready");
+      const weapon = weaponForWave(s.wave);
+      s.ammo = weapon.magazine;
+      s.weapon = weapon.name;
+      notify(s, s.weapon === "ak47" ? "AK47 ready" : "Weapon ready");
     } // Refill exactly when the timed reload completes.
   }
   const forward = Number.isFinite(input.forward)
@@ -640,7 +675,7 @@ export function tick(
     } else if (
       reach >= 1.4 &&
       reach <= ENEMY_RANGE &&
-      s.attackCooldown === 0 &&
+      s.enemyRangedCooldown === 0 &&
       zombie.fireCooldown === 0 &&
       clearLine(zombie.x, zombie.z, s.x, s.z)
     ) {
@@ -650,7 +685,7 @@ export function tick(
       const hitDamage = headshot ? ENEMY_HEAD_DAMAGE : ENEMY_BODY_DAMAGE; // Ten normally, twenty occasionally.
       s.health = Math.max(0, s.health - hitDamage); // Damage cannot make the health bar negative.
       s.damage += hitDamage; // Record cumulative damage before any future healing.
-      s.attackCooldown = 0.9; // The shared cooldown still limits simultaneous hits.
+      s.enemyRangedCooldown = 1.6; // Global ranged cooldown keeps incoming fire readable.
       s.damageFlash = 0.4; // Show the same damage overlay as a melee strike.
       s.combo = 0;
       s.comboTime = 0; // Taking a hit ends the streak without removing already earned points.
@@ -677,9 +712,16 @@ export function tick(
       s.zombies = spawnWave(s.wave, count, s.x, s.z); // Create a persistent new agent array.
       s.waveDelay = 0; // Reset the countdown for a later wave.
       s.grace = 2; // Give the player two safe seconds to orient.
-      s.ammo = MAGAZINE; // Clearing a wave replenishes the loaded magazine.
+      const weapon = weaponForWave(s.wave);
+      s.weapon = weapon.name;
+      s.ammo = weapon.magazine; // Clearing a wave replenishes the loaded magazine.
       s.reloading = 0; // A completed wave refill also cancels an unfinished manual reload.
-      notify(s, `WAVE ${s.wave} · weapon ready · keep moving`); // Health was already awarded once on the clear, not twice at the next spawn.
+      notify(
+        s,
+        s.weapon === "ak47"
+          ? `WAVE ${s.wave} · AK47 ready · full auto`
+          : `WAVE ${s.wave} · weapon ready · keep moving`,
+      ); // Health was already awarded once on the clear, not twice at the next spawn.
     }
   }
 }

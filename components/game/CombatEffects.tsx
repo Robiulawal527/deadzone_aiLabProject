@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGame } from "@/lib/store";
-type Burst = { x: number; z: number; age: number; seed: number };
+type Burst = { x: number; z: number; age: number; seed: number; big: boolean };
 export default function CombatEffects() {
-  const mesh = useRef<THREE.InstancedMesh>(null); // One small draw call renders every live elimination particle.
+  const mesh = useRef<THREE.InstancedMesh>(null); // One small draw call renders blood/kill particles.
   const bursts = useRef<Burst[]>([]); // Bound visual history instead of retaining every defeated enemy.
-  const previous = useRef(new Map<number, { x: number; z: number }>());
+  const previous = useRef(new Map<number, { x: number; z: number; health: number }>());
   const run = useRef(-1); // A restarted mission clears effects rather than treating old agents as new kills.
   const transform = useMemo(() => new THREE.Object3D(), []); // Reuse the matrix-building helper each frame.
   const [reduced, setReduced] = useState(false); // Browser APIs are never read during prerender.
@@ -24,34 +24,36 @@ export default function CombatEffects() {
       bursts.current = [];
     }
     const current = new Map(
-      state.zombies.map((z) => [z.id, { x: z.x, z: z.z }]),
+      state.zombies.map((z) => [z.id, { x: z.x, z: z.z, health: z.health }]),
     );
-    for (const [id, position] of previous.current)
-      if (!current.has(id) && !reduced)
-        bursts.current.push({ ...position, age: 0, seed: id }); // An eliminated agent produces a short non-graphic dissolving burst.
+    for (const [id, before] of previous.current) {
+      const now = current.get(id);
+      if (!now && !reduced)
+        bursts.current.push({ x: before.x, z: before.z, age: 0, seed: id, big: true }); // Kill burst.
+      else if (now && now.health < before.health && !reduced)
+        bursts.current.push({ x: now.x, z: now.z, age: 0, seed: id + now.health, big: false }); // Blood on hit.
+    }
     previous.current = current;
     if (state.playing)
       bursts.current.forEach((burst) => {
         burst.age += Math.min(0.05, delta);
       });
     bursts.current = bursts.current
-      .filter((burst) => burst.age < 0.5)
-      .slice(-8); // At most eight six-particle bursts exist at once.
+      .filter((burst) => burst.age < (burst.big ? 0.55 : 0.35))
+      .slice(-12); // Bound total particles.
     let index = 0;
     for (const burst of bursts.current) {
-      for (let particle = 0; particle < 6; particle++) {
-        const angle = (particle / 6) * Math.PI * 2 + burst.seed;
-        const spread = burst.age * 2.3;
+      const count = burst.big ? 6 : 4;
+      for (let particle = 0; particle < count; particle++) {
+        const angle = (particle / count) * Math.PI * 2 + burst.seed;
+        const spread = burst.age * (burst.big ? 2.3 : 1.2);
         transform.position.set(
           burst.x + Math.cos(angle) * spread,
-          0.9 +
-            Math.sin(particle + 1) * spread +
-            burst.age * 2 -
-            burst.age ** 2 * 4,
+          (burst.big ? 0.9 : 1.25) + Math.sin(particle + 1) * spread + burst.age * (burst.big ? 2 : 1.2) - burst.age ** 2 * (burst.big ? 4 : 2.5),
           burst.z + Math.sin(angle) * spread,
         );
         transform.rotation.set(burst.age * 4, angle, burst.age * 3);
-        transform.scale.setScalar(Math.max(0, 1 - burst.age / 0.5) * 0.15);
+        transform.scale.setScalar(Math.max(0, 1 - burst.age / (burst.big ? 0.55 : 0.35)) * (burst.big ? 0.16 : 0.09));
         transform.updateMatrix();
         mesh.current.setMatrixAt(index++, transform.matrix);
       }
@@ -63,12 +65,12 @@ export default function CombatEffects() {
   return (
     <instancedMesh
       ref={mesh}
-      args={[undefined, undefined, 48]}
+      args={[undefined, undefined, 72]}
       frustumCulled={false}
       visible={false}
     >
       <boxGeometry />
-      <meshBasicMaterial color="#c5fbb1" transparent opacity={0.75} />
+      <meshBasicMaterial color="#c43a2f" transparent opacity={0.82} />
     </instancedMesh>
   );
 }

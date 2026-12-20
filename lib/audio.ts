@@ -274,19 +274,23 @@ export function sound(kind: SoundEffect, spatial: Spatial = {}): void {
   try {
     switch (kind) {
       case "shot":
-        noise(0.05, 0.2, 3200, "highpass"); // A brief bright crack gives the muzzle a punchy transient.
-        noise(0.1, 0.16, 1800, "lowpass"); // The fuller blast body stays behind that transient.
-        tone(165, 42, 0.17, 0.24); // A deeper, louder thump adds weight without changing game rules.
+        noise(0.04, 0.22, 4200, "highpass"); // Sharp crack.
+        noise(0.12, 0.18, 1600, "lowpass"); // Body.
+        tone(180, 38, 0.16, 0.26, "sawtooth"); // Punchy game thump.
+        tone(70, 35, 0.1, 0.12, "sine", 0.01); // Extra low kick.
         break;
       case "enemyShot":
-        noise(0.07, 0.1 * attenuation, 1900, "bandpass", 0, pan); // A quieter, distant crack separates hostile fire from the rifle.
-        tone(120, 60, 0.12, 0.09 * attenuation, "sawtooth", 0, false, pan);
+        noise(0.06, 0.11 * attenuation, 2200, "bandpass", 0, pan); // Distant hostile crack.
+        tone(140, 55, 0.12, 0.1 * attenuation, "sawtooth", 0, false, pan);
+        tone(70, 40, 0.08, 0.05 * attenuation, "sine", 0, false, pan);
         break;
       case "hit":
-        tone(800, 450, 0.07, 0.055, "triangle");
+        noise(0.05, 0.06, 900, "bandpass"); // Wet impact tick.
+        tone(220, 90, 0.09, 0.07, "square");
         break;
       case "headshot":
-        chime([1318.5, 1975.5], 0.045, 0.055);
+        chime([1318.5, 1975.5, 2637], 0.045, 0.055); // Brighter confirmation than a normal hit.
+        noise(0.04, 0.03, 2200, "highpass");
         break;
       case "kill":
         chime([523.25, 659.25, 783.99], 0.045, 0.04);

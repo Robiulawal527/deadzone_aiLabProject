@@ -104,7 +104,7 @@ s.grace = 0;
 s.zombies = [
   {
     id: 900,
-    x: 15,
+    x: 13,
     z: 6,
     health: 60,
     path: [],
@@ -120,7 +120,7 @@ assert.equal(s.damage, 10, "A body hit costs ten health");
 assert.ok(s.enemyTracer, "Incoming fire leaves a visible tracer");
 for (let i = 0; i < 4; i++) tick(s, 0.05, idle);
 assert.equal(s.enemyShots, 1, "Per-enemy cooldown prevents continuous fire");
-for (let i = 0; i < 100; i++) tick(s, 0.05, idle);
+for (let i = 0; i < 160; i++) tick(s, 0.05, idle);
 assert.equal(s.enemyShots, 3, "Two more rounds land once each cooldown finishes");
 assert.equal(s.damage, 40, "Every third landed round is a twenty-point headshot");
 s = createMission(1);

@@ -185,7 +185,7 @@ export default function GameController() {
           start: starts[index],
           goal: cell(state.x, state.z),
         })),
-        state.algorithm,
+        "astar", // Gameplay enemies always use A* for the optimal weighted shortest path.
       )
         .then((results) => {
           const current = useGame.getState(); // The player may have restarted while Python was working.

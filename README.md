@@ -136,6 +136,7 @@ flowchart TD
 | `lib/simulation.ts` | Movement easing/normalization, sprint/stamina, combat, reload, occlusion, waves, extraction, scoring, ranks. Largest TS logic file. |
 | `lib/world.ts` | Shared grid, terrain costs, coordinate conversion, radius collision. |
 | `lib/ai.ts` | Browser-side worker client: Python init, requests, results, recovery. |
+| `lib/zombie-pursuit.ts` | Zombie-to-player endpoints and safe route application; [read the pursuit walkthrough](docs/ZOMBIE_PURSUIT.md). |
 | `lib/audio.ts` | Procedural Web Audio synthesis, master/music mix, lifecycle. |
 | `lib/store.ts` | zustand state store. |
 | `lib/persistence.ts` | Opt-in, browser-local gameplay snapshots, export/delete. |
@@ -281,6 +282,7 @@ pnpm check
 | `pnpm test:navigation` | Coordinate conversion, spawn cells, radius collision. |
 | `pnpm test:gameplay` | Combat, reload, occlusion, waves, complete default mission — **actual Python A***, native Python required. |
 | `pnpm test:worker` | Worker initialization/recovery. |
+| `pnpm test:pursuit` | Zombie-to-player requests, endpoint snapshots, stale results and removed agents. |
 | `pnpm test:storage` | Consent and local storage behavior. |
 | `pnpm test:rewards` | Reward/rank/movement-easing/sprint-recovery rules. |
 | `pnpm test:audio` | Audio lifecycle and mix with a fake audio context (not audibility). |

@@ -9,6 +9,7 @@ PURPOSES = {
     "public/python/ai.py": "manual cardinal-grid search and standardized search metrics",
     "lib/simulation.ts": "renderer-independent movement, combat, supplies, waves and end conditions",
     "lib/ai.ts": "bounded asynchronous requests to the Python worker, with recovery",
+    "lib/zombie-pursuit.ts": "zombie-to-player endpoint snapshots and safe application of Python routes",
     "lib/store.ts": "shared menu, settings and mission state",
     "lib/world.ts": "one navigation grid shared by collision and Python pathfinding",
     "lib/persistence.ts": "optional genuine snapshots and exact-session outcome labels",

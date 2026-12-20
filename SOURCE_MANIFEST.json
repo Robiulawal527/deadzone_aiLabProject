@@ -40,13 +40,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 26921,
-      "sha256": "45cedde161e87c6bc3f063f81dc1087a40af32bbc963faeb9281f0c9756da114"
+      "bytes": 27169,
+      "sha256": "f68d8f4c8ff5e86c42fc3178c1b1cc32b00b3431e3e5fde3bf25d63c0079ffbb"
     },
     {
       "path": "SETUP.md",
-      "bytes": 7136,
-      "sha256": "6aeb50f76243418760711bc54c00a10d7901446121648ebcba90b3731427c2fd"
+      "bytes": 7245,
+      "sha256": "95276ba308cc749b2db037905dfa95525c4d166b392e1a1532fefad50b3daa97"
     },
     {
       "path": "app/error.tsx",
@@ -120,8 +120,8 @@
     },
     {
       "path": "components/game/GameController.tsx",
-      "bytes": 20079,
-      "sha256": "00f05a2d4518add68203097b998e56cc5d3ee5725512fead47cfb51ed6c7c992"
+      "bytes": 19776,
+      "sha256": "770f1a244edfdc188f77ca14f73a44dd48e605b4f512328e646c7221f4e9ad53"
     },
     {
       "path": "components/game/GraphicsFallback.tsx",
@@ -229,9 +229,19 @@
       "sha256": "a71527bea040f375afae3a5203d7c6d12d6ce6da73032855cfff1077810930dc"
     },
     {
+      "path": "docs/ZOMBIE_PURSUIT.md",
+      "bytes": 4149,
+      "sha256": "a9e4f1f81f722b48506e5df6940eeace1cfe68753b6b918683a91501e3129165"
+    },
+    {
+      "path": "docs/ZOMBIE_PURSUIT_BN.md",
+      "bytes": 24591,
+      "sha256": "0f96015878c93658b51ef434acef1c96124285069932a6cb6d6a53b8657f6b49"
+    },
+    {
       "path": "docs/code-walkthrough/README.md",
-      "bytes": 5637,
-      "sha256": "5077ac7ce7fb400a6c03634124fc41b598f471c337adbc46ce65df8aee7fa159"
+      "bytes": 5886,
+      "sha256": "20c1e1772e1324c27e82e34c38d063231d7ae85d6a32841ba75c7cbfb594e294"
     },
     {
       "path": "docs/code-walkthrough/app__error.tsx.annotated.txt",
@@ -300,8 +310,8 @@
     },
     {
       "path": "docs/code-walkthrough/components__game__GameController.tsx.annotated.txt",
-      "bytes": 74334,
-      "sha256": "622c4db278d68b694206f71673fc6c8e5b1bf2242a060d5c2163a887bae63d3e"
+      "bytes": 71330,
+      "sha256": "c4960b6af82df9198be56de24519c78fc1eb16ed5de7622c8ae4b715dfe7ccac"
     },
     {
       "path": "docs/code-walkthrough/components__game__GraphicsFallback.tsx.annotated.txt",
@@ -354,6 +364,11 @@
       "sha256": "39ac36c97288872872da2d85bcb36565af619468965a21e6899e54e8f285d335"
     },
     {
+      "path": "docs/code-walkthrough/lib__zombie-pursuit.ts.annotated.txt",
+      "bytes": 17942,
+      "sha256": "5b3831dd22708a47a09cd55f923caccced351947ab96058a6d99d6a432415163"
+    },
+    {
       "path": "docs/code-walkthrough/public__ai-worker.js.annotated.txt",
       "bytes": 9189,
       "sha256": "74714b46bf7c93cef895a8094e8034e77275d7e72963e0f4ca0c803f58f16cda"
@@ -375,13 +390,13 @@
     },
     {
       "path": "docs/code-walkthrough/scripts__check.mjs.annotated.txt",
-      "bytes": 4336,
-      "sha256": "5d82474116b50d5c1fb4ccebefa7bfc29d6bd1bb17ef11a1512ba550344a7766"
+      "bytes": 4566,
+      "sha256": "1b20dd984d612f69896bee4893bc0c1c64c82e82b966c2370ae4bc2c05926230"
     },
     {
       "path": "docs/code-walkthrough/scripts__generate_study_guide.py.annotated.txt",
-      "bytes": 22698,
-      "sha256": "a7bfc3db9aaeb3c6e30f26991527712834fb8286ede4b3a31e085d5f370e8da1"
+      "bytes": 22948,
+      "sha256": "6d2f7c136e56b852f79a0c1d14c04517ab89d1038ea976167aa58cecbc5b3229"
     },
     {
       "path": "docs/code-walkthrough/scripts__package_release.py.annotated.txt",
@@ -439,6 +454,11 @@
       "sha256": "59f12e279911be388d9c1e1c809ddf865386cbe96fea18e9a2eee8451849f8cb"
     },
     {
+      "path": "docs/code-walkthrough/tests__zombie-pursuit.test.mjs.annotated.txt",
+      "bytes": 33726,
+      "sha256": "72441d919218bfa678938bf8da42b317bf49917466294ed703b7f6f6c3be9d02"
+    },
+    {
       "path": "lib/ai.ts",
       "bytes": 9222,
       "sha256": "25e98f16670563a09d318c3d6c158cbfce2d6c73d73eb9cee371b92243a78d7d"
@@ -469,6 +489,11 @@
       "sha256": "01852f75a4c403dc61b6caa61112bc23816207546872ab15bce50d6628c9b0df"
     },
     {
+      "path": "lib/zombie-pursuit.ts",
+      "bytes": 7828,
+      "sha256": "eab2d48bb2549d090bb65d5b65e42a0903e4eaeeacf93d31fb3a2ea483ebcece"
+    },
+    {
       "path": "next-env.d.ts",
       "bytes": 288,
       "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
@@ -495,8 +520,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 1467,
-      "sha256": "de3fcbf29ad82fce7475141421510dfffe9e86d30c22b2a8bf068a20ebb4208e"
+      "bytes": 1552,
+      "sha256": "16671a97d23845932fbc9ff80ba6425d14efecbd3a82fdcd32c2bfb4193d63f5"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -725,13 +750,13 @@
     },
     {
       "path": "scripts/check.mjs",
-      "bytes": 1276,
-      "sha256": "c2b61b72eb9163c6fffe5ae73d0881d9173e157166a6e2bb145001739263d653"
+      "bytes": 1353,
+      "sha256": "6a587b887f06441c57184fe53803bd00f2f01ae230bbc2cc9c7a7842e2651e77"
     },
     {
       "path": "scripts/generate_study_guide.py",
-      "bytes": 8901,
-      "sha256": "a6154157bcb6ef45a278dec701ae9b1d244dc9dd2f4d85d249971bde92c03f77"
+      "bytes": 9007,
+      "sha256": "4997af1334fd519467893d883b43c10a4b6a0714617e17f7f4d32dcf7b632b54"
     },
     {
       "path": "scripts/package_release.py",
@@ -789,18 +814,30 @@
       "sha256": "82c300926834a284c61fd8ffbc3ea9769be0a3efed8863b26cf0e28e8dce2e0e"
     },
     {
+      "path": "tests/zombie-pursuit.test.mjs",
+      "bytes": 6583,
+      "sha256": "07ae7d08f22445a2385fe66ac45f8ce8de7a1fad75ae9868a52e636cae82dc02"
+    },
+    {
       "path": "tsconfig.json",
       "bytes": 798,
       "sha256": "32f044115a52f46b931dfed9f4e16be6aa91a80e46a1f7d07c8651cf903def35"
     }
   ],
-  "inventory_date": "2026-12-19",
+  "inventory_date": "2026-12-20",
   "restored_from_commit": "8df545dc8a74ae9addca93d41842506365a51706",
-  "inventory_notes": "Hashes describe the restored checkout. distribution_date, base_game_commit and distribution_updates retain the original distribution provenance. Archived measurements were not regenerated.",
+  "inventory_notes": "Hashes describe this source checkout. Original distribution and restoration metadata retain their historical provenance. Archived measurements were not regenerated.",
   "restoration_updates": [
     "Restored complete game, shared Python AI, native extensions, tests and documentation from PR #2",
     "Integrated player-to-extraction route visualization from PR #1 without replacing PR #2 gameplay changes",
     "Corrected clone/setup instructions, pnpm CI configuration and local gameplay-log exclusions",
     "Regenerated exact-source study copies and recomputed this source inventory"
-  ]
+  ],
+  "pursuit_refactor": {
+    "base_commit": "7db521fcbf59b7857e495dff6aa700d7b35e382b",
+    "module": "lib/zombie-pursuit.ts",
+    "walkthrough": "docs/ZOMBIE_PURSUIT.md",
+    "notes": "Existing zombie-to-player behavior extracted into testable endpoint and route-application helpers; search remains in shared Python.",
+    "bangla_walkthrough": "docs/ZOMBIE_PURSUIT_BN.md"
+  }
 }

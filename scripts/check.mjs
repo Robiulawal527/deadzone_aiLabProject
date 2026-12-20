@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process"; // Invoke existing tools without
 const tasks = [
   ["pnpm", ["typecheck"]],
   ["node", ["--experimental-strip-types", "tests/navigation.test.mjs"]],
+  ["node", ["--experimental-strip-types", "tests/zombie-pursuit.test.mjs"]],
   ["node", ["--experimental-strip-types", "tests/gameplay.test.mjs"]],
   ["node", ["--experimental-strip-types", "tests/ai-worker.test.mjs"]],
   ["node", ["--experimental-strip-types", "tests/persistence.test.mjs"]],

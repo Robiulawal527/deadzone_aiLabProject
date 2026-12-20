@@ -16,6 +16,7 @@ export type SoundEffect =
   | "reload"
   | "reloadReady"
   | "pickup"
+  | "heal"
   | "hurt"
   | "waveStart"
   | "waveClear"
@@ -305,6 +306,10 @@ export function sound(kind: SoundEffect, spatial: Spatial = {}): void {
         break;
       case "pickup":
         chime([523.25, 783.99, 1046.5], 0.09, 0.065);
+        break;
+      case "heal":
+        tone(392, 523.25, 0.16, 0.04, "sine"); // medicate-er nudges
+        chime([523.25, 659.25], 0.07, 0.028); // clear positive cue
         break;
       case "hurt":
         noise(0.2, 0.09, 400, "lowpass");

@@ -424,8 +424,10 @@ function ZombieMesh({ id }: { id: number }) {
     left = useRef<THREE.Group>(null),
     right = useRef<THREE.Group>(null);
   const bar = useRef<THREE.Mesh>(null);
+  const barMate = useRef<THREE.MeshBasicMaterial>(null);
   const body = useRef<THREE.MeshStandardMaterial>(null);
-  useFrame(({ clock }) => {
+  const dekhaHealth = useRef(60); // jombi-er bar ta slowly kombe, ek sathe naya.
+  useFrame(({ clock }, delta) => {
     const s = useGame.getState(),
       z = s.zombies.find((z) => z.id === id);
     if (!z || !root.current) return;
@@ -444,9 +446,20 @@ function ZombieMesh({ id }: { id: number }) {
       left.current.rotation.x = Math.sin(clock.elapsedTime * 5 + id) * 0.35;
       right.current.rotation.x = -left.current.rotation.x;
     }
-    if (bar.current) bar.current.scale.x = Math.max(0, z.health / 60);
+    // Health kome dekha: asol health ta quickly, bar ta ek-tu slow-e chole.
+    const asol = Math.max(0, z.health / 60); // 0-1 er moddhe
+    dekhaHealth.current += (asol - dekhaHealth.current) * Math.min(1, delta * 9); // smooth koma
+    if (bar.current) {
+      bar.current.scale.x = Math.max(0.001, dekhaHealth.current); // bar bame theke kome
+      bar.current.position.x = -0.41 * (1 - dekhaHealth.current); // center na, left anchor
+    }
+    if (barMate.current)
+      barMate.current.color.set(
+        asol < 0.34 ? "#ff3b2f" : asol < 0.67 ? "#ff9b4a" : "#8dff9c",
+      ); // kome gale lal, full-e sabuj
     if (body.current)
       body.current.color.set(z.hurt > 0 ? "#ffbf9b" : "#637f68");
+    root.current.rotation.x = z.hurt > 0 ? -0.14 * (z.hurt / 0.22) : 0; // guli lagle pichu-e jhukbe (flinch)
   });
   return (
     <group ref={root}>
@@ -498,7 +511,7 @@ function ZombieMesh({ id }: { id: number }) {
         <Box p={[0, 0, 0]} s={[0.85, 0.075, 0.01]} color="#253843" />
         <mesh ref={bar} position={[0, 0, 0.01]}>
           <planeGeometry args={[0.82, 0.045]} />
-          <meshBasicMaterial color="#ff866c" />
+          <meshBasicMaterial ref={barMate} color="#8dff9c" />
         </mesh>
       </Billboard>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>

@@ -22,6 +22,19 @@ export type Zombie = {
   fireCooldown: number; // Seconds before this agent can fire at the player again.
 };
 
+/** Choto feedback gulo rules-ei thake, renderer shudhu dekhai. */
+export type HealthChange = {
+  amount: number; // koto health kome / bare geche
+  kind: "damage" | "heal"; // damage = lal, heal = sabuj
+  ttl: number; // koto second badge ta dekha jabe
+  reason: string; // kotha theke elo: SUPPLY, WAVE, KILL, MELEE, RANGED
+};
+export type HitMark = {
+  amount: number; // jombi-er health koto kome geche
+  headshot: boolean; // matha te lagle alada label
+  ttl: number; // number ta koto khon thakbe
+};
+
 export type ScoreBreakdown = {
   combat: number; // Base points for body and headshot eliminations.
   combo: number; // Extra points from a short, capped elimination streak.
@@ -76,6 +89,10 @@ export type Mission = {
   distance: number; // Actual distance travelled after collision resolution.
   collisions: number; // Frames in which an attempted movement is substantially blocked.
   damage: number; // Cumulative damage taken, independent of later healing.
+  healthChange: HealthChange | null; // Last health up/down event shown in the HUD.
+  healthSeq: number; // Monotonic id, jate ek-i event bar bar na dekha jay.
+  heals: number; // Count of real heal events; audio ei count dekhe cue bajay.
+  hitMark: HitMark | null; // Last landed shot's damage number.
   message: string; // Short feedback displayed by the HUD.
   messageTime: number; // Remaining lifetime of that message.
   phase: "active" | "victory" | "defeat"; // Terminal phases freeze all game rules.
@@ -125,6 +142,21 @@ const NO_INPUT: Movement = { forward: 0, right: 0, sprint: false, jump: false };
 
 function canAct(s: Mission): boolean {
   return s.phase === "active" && s.health > 0; // Dead or completed sessions cannot earn more points.
+}
+
+function badlaoHealth(s: Mission, koto: number, karone: string): void {
+  const age = s.health; // before: ager health
+  s.health = Math.max(0, Math.min(100, s.health + koto)); // 0-100-er moddhe rakha hoy
+  const asol = s.health - age; // asole koto badla geche (cap-er kotha biye)
+  if (asol === 0) return; // full health-e heal na, death-e extra damage na
+  s.healthSeq++;
+  s.healthChange = {
+    amount: Math.abs(asol),
+    kind: asol > 0 ? "heal" : "damage",
+    ttl: 1,
+    reason: karone,
+  };
+  if (asol > 0) s.heals++; // audio shudhu asole pawa heal-e bajbe
 }
 
 export function spawnWave(wave: number, count: number, x = 6, z = 6): Zombie[] {
@@ -226,6 +258,10 @@ export function createMission(count = 3): Mission {
     distance: 0, // No actual movement has occurred yet.
     collisions: 0, // No blocked movement has occurred yet.
     damage: 0, // No cumulative damage has occurred yet.
+    healthChange: null, // Age health change nei, tai kono badge dekha jabe na.
+    healthSeq: 0, // Prothom event-er id 1 hobe.
+    heals: 0, // Prothom heal-e audio cue bajbe.
+    hitMark: null, // Age kono guli lag ei.
     message: "Collect the marked supply crates. Clear three waves.", // Explain the opening objective.
     messageTime: 6, // Keep the opening objective visible briefly.
     phase: "active", // The controller still waits for Start before calling tick.
@@ -274,7 +310,7 @@ function awardWaveClear(
   s.weapon = weapon.name;
   s.ammo = weapon.magazine;
   s.reloading = 0; // A clear wave gives the player a ready weapon immediately.
-  s.health = Math.min(100, s.health + 15); // Every wave, including the final one, restores bounded health.
+  badlaoHealth(s, 15, "WAVE"); // Every wave, including the final one, restores bounded health.
   showReward(
     s,
     killPoints > 0
@@ -430,7 +466,9 @@ export function shoot(
   s.shotsHit++; // A wall-blocked or missed round never reaches this line.
   const headshot = s.y + direction[1] * best > BODY_HEIGHT; // The intersection height determines head versus body damage.
   const weapon = weaponForWave(s.wave);
-  target.health -= headshot ? weapon.headDamage : weapon.bodyDamage; // Apply the active weapon's documented damage.
+  const khoti = headshot ? weapon.headDamage : weapon.bodyDamage; // body 35/28, head 70/58: 2-3 body ba 1 head-e foul.
+  target.health -= khoti; // Apply the active weapon's documented damage.
+  s.hitMark = { amount: khoti, headshot, ttl: 0.7 }; // Damage number ta HUD-e dekha jabe.
   target.hurt = 0.22; // Flash the enemy to confirm the hit visually.
   s.hit = 0.2; // Flash the crosshair hit marker as separate feedback.
   if (target.health > 0) return "hit"; // A living enemy remains available for the second shot.
@@ -450,7 +488,7 @@ export function shoot(
   const clearingWave = canAct(s) && s.zombies.length === 0 && s.waveCleared < s.wave; // Detect the final kill before another reward overwrites it.
   if (!clearingWave)
     showReward(s, killLabel, basePoints + comboPoints); // Ordinary kills keep their immediate feedback.
-  s.health = Math.min(100, s.health + 4); // Small healing rewards successful combat without exceeding full health.
+  badlaoHealth(s, 4, "KILL"); // Small healing rewards successful combat without exceeding full health.
   notify(
     s,
     headshot
@@ -509,7 +547,7 @@ export function interact(s: Mission): boolean {
     s.collected = s.picked.length; // Keep the objective count consistent with distinct collected indices.
     addPoints(s, "supplies", 150); // Award the documented distinct-crate score.
     showReward(s, "SUPPLY SECURED", 150); // Give exploration an immediate positive reward too.
-    s.health = Math.min(100, s.health + 25); // Restore health without exceeding the maximum.
+    badlaoHealth(s, 25, "SUPPLY"); // Restore health without exceeding the maximum.
     const weapon = weaponForWave(s.wave);
     s.ammo = Math.min(weapon.magazine, s.ammo + 6); // A crate tops up the active weapon, bounded by magazine capacity.
     if (s.ammo === weapon.magazine) s.reloading = 0; // A full magazine makes an in-progress reload pointless.
@@ -578,6 +616,16 @@ export function tick(
   if (s.enemyTracer) {
     s.enemyTracer.ttl -= dt; // Incoming fire has the same finite lifetime as the player's shot.
     if (s.enemyTracer.ttl <= 0) s.enemyTracer = null; // No stale hostile line survives a pause or a quiet frame.
+  }
+  if (s.healthChange) {
+    // Health up/down badge ta kichu khon por nijei chole jay.
+    s.healthChange.ttl = Math.max(0, s.healthChange.ttl - dt);
+    if (s.healthChange.ttl === 0) s.healthChange = null;
+  }
+  if (s.hitMark) {
+    // Guli-er damage number-o same rule-e expire hoy.
+    s.hitMark.ttl = Math.max(0, s.hitMark.ttl - dt);
+    if (s.hitMark.ttl === 0) s.hitMark = null;
   }
   if (s.reloading > 0) {
     // Ammunition must remain unavailable throughout the reload.
@@ -665,7 +713,7 @@ export function tick(
     const reach = Math.hypot(zombie.x - s.x, zombie.z - s.z); // One measured distance decides melee or rifle fire.
     if (reach < 1.4 && s.attackCooldown === 0) {
       // A nearby agent may attack after the shared cooldown.
-      s.health = Math.max(0, s.health - 9); // Damage cannot make the health bar negative.
+      badlaoHealth(s, -9, "MELEE"); // Damage cannot make the health bar negative.
       s.damage += 9; // Record cumulative damage before any future healing.
       s.attackCooldown = 0.9; // Avoid applying one attack per enemy per rendering frame.
       s.damageFlash = 0.4; // Show directional-independent damage feedback.
@@ -683,7 +731,7 @@ export function tick(
       s.enemyShots++; // Count only real emitted hostile rounds.
       const headshot = s.enemyShots % 3 === 0; // Every third landed shot is an aimed head hit.
       const hitDamage = headshot ? ENEMY_HEAD_DAMAGE : ENEMY_BODY_DAMAGE; // Ten normally, twenty occasionally.
-      s.health = Math.max(0, s.health - hitDamage); // Damage cannot make the health bar negative.
+      badlaoHealth(s, -hitDamage, "RANGED"); // Damage cannot make the health bar negative.
       s.damage += hitDamage; // Record cumulative damage before any future healing.
       s.enemyRangedCooldown = 1.6; // Global ranged cooldown keeps incoming fire readable.
       s.damageFlash = 0.4; // Show the same damage overlay as a melee strike.

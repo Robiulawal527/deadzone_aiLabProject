@@ -21,6 +21,7 @@ type Observed = {
   wave: number;
   cleared: number;
   enemyShots: number;
+  healthSeq: number; // health badlar event id: ek-i heal bar bar bajbe na
 };
 export default function AudioDirector() {
   const state = useGame(); // Audio responds to actual published mission changes, including while paused.
@@ -91,6 +92,7 @@ export default function AudioDirector() {
       wave: state.wave,
       cleared: state.waveCleared,
       enemyShots: state.enemyShots,
+      healthSeq: state.healthSeq,
     };
     previous.current = observed; // Capture values, not a mutable reference to live mission state.
     if (!old || old.run !== state.runId) {
@@ -131,6 +133,12 @@ export default function AudioDirector() {
       }); // Hostile fire gets its own quiet, spatial cue instead of the player's rifle sound.
     }
     if (state.damage > old.damage) sound("hurt");
+    // Heal shudhu takhon bajbe jokhon asole health bare (supply, wave, medicate).
+    if (
+      state.healthSeq > old.healthSeq &&
+      state.healthChange?.kind === "heal"
+    )
+      sound("heal");
     if (state.collected > old.collected) sound("pickup"); // Boarding extraction now gets its own victory fanfare, not a crate tone.
     if (state.combo > old.combo && state.combo >= 2) sound("combo");
     if (old.reloading === 0 && state.reloading > 0) sound("reload");

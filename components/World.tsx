@@ -424,8 +424,10 @@ function ZombieMesh({ id }: { id: number }) {
     left = useRef<THREE.Group>(null),
     right = useRef<THREE.Group>(null);
   const bar = useRef<THREE.Mesh>(null);
+  const barMate = useRef<THREE.MeshBasicMaterial>(null);
   const body = useRef<THREE.MeshStandardMaterial>(null);
-  useFrame(({ clock }) => {
+  const dekhaHealth = useRef(60); // jombi-er bar ta slowly kombe, ek sathe naya.
+  useFrame(({ clock }, delta) => {
     const s = useGame.getState(),
       z = s.zombies.find((z) => z.id === id);
     if (!z || !root.current) return;
@@ -444,9 +446,20 @@ function ZombieMesh({ id }: { id: number }) {
       left.current.rotation.x = Math.sin(clock.elapsedTime * 5 + id) * 0.35;
       right.current.rotation.x = -left.current.rotation.x;
     }
-    if (bar.current) bar.current.scale.x = Math.max(0, z.health / 60);
+    // Health kome dekha: asol health ta quickly, bar ta ek-tu slow-e chole.
+    const asol = Math.max(0, z.health / 60); // 0-1 er moddhe
+    dekhaHealth.current += (asol - dekhaHealth.current) * Math.min(1, delta * 9); // smooth koma
+    if (bar.current) {
+      bar.current.scale.x = Math.max(0.001, dekhaHealth.current); // bar bame theke kome
+      bar.current.position.x = -0.41 * (1 - dekhaHealth.current); // center na, left anchor
+    }
+    if (barMate.current)
+      barMate.current.color.set(
+        asol < 0.34 ? "#ff3b2f" : asol < 0.67 ? "#ff9b4a" : "#8dff9c",
+      ); // kome gale lal, full-e sabuj
     if (body.current)
       body.current.color.set(z.hurt > 0 ? "#ffbf9b" : "#637f68");
+    root.current.rotation.x = z.hurt > 0 ? -0.14 * (z.hurt / 0.22) : 0; // guli lagle pichu-e jhukbe (flinch)
   });
   return (
     <group ref={root}>
@@ -479,10 +492,12 @@ function ZombieMesh({ id }: { id: number }) {
         rotation={[-0.8, 0, 0.1]}
       />
       <group position={[0.42, 1.02, 0.72]} rotation={[-0.08, 0, 0]}>
-        <Box p={[0, 0, 0]} s={[0.09, 0.12, 0.42]} color="#2a3640" />
-        <Box p={[0, 0.02, 0.28]} s={[0.06, 0.06, 0.24]} color="#1a232b" />
-        <Box p={[0, -0.12, -0.04]} s={[0.08, 0.16, 0.1]} color="#3a2e28" />
-        <Box p={[0, -0.1, 0.08]} s={[0.07, 0.12, 0.08]} color="#1f2a33" />
+        <Box p={[0, 0, 0]} s={[0.1, 0.12, 0.46]} color="#2a3640" />
+        <Box p={[0, 0.03, 0.34]} s={[0.055, 0.055, 0.28]} color="#1a232b" />
+        <Box p={[0, 0.08, -0.05]} s={[0.03, 0.08, 0.12]} color="#111922" />
+        <Box p={[0, -0.13, -0.05]} s={[0.085, 0.18, 0.11]} color="#3a2e28" />
+        <Box p={[0, -0.14, 0.12]} s={[0.075, 0.16, 0.1]} color="#3b2a22" rotation={[0.28, 0, 0]} />
+        <Box p={[0, -0.03, -0.2]} s={[0.09, 0.1, 0.08]} color="#465a57" />
       </group>
       <group ref={left} position={[-0.2, 0.85, 0]}>
         <Box p={[0, -0.39, 0]} s={[0.26, 0.8, 0.28]} color="#344552" />
@@ -496,7 +511,7 @@ function ZombieMesh({ id }: { id: number }) {
         <Box p={[0, 0, 0]} s={[0.85, 0.075, 0.01]} color="#253843" />
         <mesh ref={bar} position={[0, 0, 0.01]}>
           <planeGeometry args={[0.82, 0.045]} />
-          <meshBasicMaterial color="#ff866c" />
+          <meshBasicMaterial ref={barMate} color="#8dff9c" />
         </mesh>
       </Billboard>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
@@ -510,62 +525,69 @@ function Weapon() {
   const group = useRef<THREE.Group>(null),
     rifle = useRef<THREE.Group>(null),
     flash = useRef<THREE.Group>(null);
+  const isAk = useGame((s) => s.weapon === "ak47" || s.wave >= 3);
   useFrame(({ camera, clock }) => {
     const s = useGame.getState();
     if (!group.current || !rifle.current || !flash.current) return;
     group.current.position.copy(camera.position);
     group.current.quaternion.copy(camera.quaternion);
+    const ak = s.weapon === "ak47" || s.wave >= 3;
     rifle.current.position.set(
       0.3 + Math.sin(clock.elapsedTime * 1.5) * 0.004,
       -0.3 - Math.sin(s.distance * 2) * 0.01,
-      -0.6 + s.recoil * 0.08,
+      -0.6 + s.recoil * (ak ? 0.06 : 0.08),
     );
     rifle.current.rotation.z = s.reloading
       ? -0.6 * Math.sin((s.reloading / 1.25) * Math.PI)
       : 0;
-    flash.current.visible = s.recoil > 0.75;
+    flash.current.visible = s.recoil > (ak ? 0.55 : 0.75);
     flash.current.rotation.z = clock.elapsedTime * 70;
   });
   return (
     <group ref={group}>
       <group ref={rifle} scale={0.78}>
-        <Box p={[0, 0, 0]} s={[0.16, 0.16, 0.55]} color="#182d39" />
-        <Box p={[0, 0.06, -0.04]} s={[0.19, 0.07, 0.4]} color="#587180" />
-        <Box
-          p={[0, -0.13, 0.03]}
-          s={[0.1, 0.24, 0.13]}
-          color="#253b46"
-          rotation={[0.15, 0, 0]}
-        />
-        <Box p={[0, -0.13, -0.17]} s={[0.1, 0.18, 0.14]} color="#6b7e81" />
-        <Box p={[0, 0.035, -0.42]} s={[0.065, 0.07, 0.4]} color="#182730" />
-        <Box p={[0, 0.13, -0.25]} s={[0.04, 0.1, 0.04]} color="#77f9cf" />
-        <Box p={[0, 0.14, 0.12]} s={[0.08, 0.07, 0.04]} color="#182730" />
-        <Box
-          p={[0.04, -0.19, 0.18]}
-          s={[0.13, 0.15, 0.35]}
-          color="#475c5a"
-          rotation={[-0.3, -0.1, 0]}
-        />
-        <Box
-          p={[-0.12, -0.13, -0.22]}
-          s={[0.12, 0.13, 0.3]}
-          color="#465a57"
-          rotation={[0, 0.6, -0.3]}
-        />
-        <Box
-          p={[0.05, -0.28, 0.35]}
-          s={[0.14, 0.18, 0.5]}
-          color="#73877c"
-          rotation={[-0.3, -0.1, 0]}
-        />
-        <group ref={flash} position={[0, 0.035, -0.64]}>
-          <mesh>
-            <octahedronGeometry args={[0.12]} />
-            <meshBasicMaterial color="#fff2a2" toneMapped={false} />
-          </mesh>
-          <pointLight color="#ffca74" intensity={2} distance={4} />
-        </group>
+        {isAk ? (
+          <>
+            <Box p={[0, -0.01, 0.02]} s={[0.17, 0.17, 0.62]} color="#3a2f26" />
+            <Box p={[0, 0.07, -0.08]} s={[0.12, 0.06, 0.52]} color="#2a2a2a" />
+            <Box p={[0, 0.03, -0.58]} s={[0.055, 0.055, 0.55]} color="#2b2b2b" />
+            <Box p={[0, 0.03, -0.88]} s={[0.075, 0.075, 0.1]} color="#4a3a2f" />
+            <Box p={[0, -0.16, 0.1]} s={[0.09, 0.28, 0.16]} color="#5a3f2a" rotation={[0.32, 0, 0]} />
+            <Box p={[0, -0.11, -0.24]} s={[0.1, 0.18, 0.12]} color="#6b4a2f" />
+            <Box p={[0, 0.13, -0.05]} s={[0.03, 0.1, 0.16]} color="#1f1f1f" />
+            <Box p={[0, 0.16, -0.28]} s={[0.035, 0.06, 0.04]} color="#111" />
+            <Box p={[0, 0.16, 0.14]} s={[0.05, 0.06, 0.03]} color="#222" />
+            <Box p={[0.05, -0.22, 0.35]} s={[0.13, 0.16, 0.42]} color="#6a4a2e" rotation={[-0.2, -0.08, 0]} />
+            <Box p={[-0.1, -0.12, -0.22]} s={[0.1, 0.12, 0.28]} color="#6a4a2e" rotation={[0, 0.5, -0.2]} />
+            <group ref={flash} position={[0, 0.03, -0.95]}>
+              <mesh>
+                <octahedronGeometry args={[0.13]} />
+                <meshBasicMaterial color="#ffe38a" toneMapped={false} />
+              </mesh>
+              <pointLight color="#ffb85a" intensity={2.4} distance={4.5} />
+            </group>
+          </>
+        ) : (
+          <>
+            <Box p={[0, 0, 0]} s={[0.16, 0.16, 0.55]} color="#182d39" />
+            <Box p={[0, 0.06, -0.04]} s={[0.19, 0.07, 0.4]} color="#587180" />
+            <Box p={[0, -0.13, 0.03]} s={[0.1, 0.24, 0.13]} color="#253b46" rotation={[0.15, 0, 0]} />
+            <Box p={[0, -0.13, -0.17]} s={[0.1, 0.18, 0.14]} color="#6b7e81" />
+            <Box p={[0, 0.035, -0.42]} s={[0.065, 0.07, 0.4]} color="#182730" />
+            <Box p={[0, 0.13, -0.25]} s={[0.04, 0.1, 0.04]} color="#77f9cf" />
+            <Box p={[0, 0.14, 0.12]} s={[0.08, 0.07, 0.04]} color="#182730" />
+            <Box p={[0.04, -0.19, 0.18]} s={[0.13, 0.15, 0.35]} color="#475c5a" rotation={[-0.3, -0.1, 0]} />
+            <Box p={[-0.12, -0.13, -0.22]} s={[0.12, 0.13, 0.3]} color="#465a57" rotation={[0, 0.6, -0.3]} />
+            <Box p={[0.05, -0.28, 0.35]} s={[0.14, 0.18, 0.5]} color="#73877c" rotation={[-0.3, -0.1, 0]} />
+            <group ref={flash} position={[0, 0.035, -0.64]}>
+              <mesh>
+                <octahedronGeometry args={[0.12]} />
+                <meshBasicMaterial color="#fff2a2" toneMapped={false} />
+              </mesh>
+              <pointLight color="#ffca74" intensity={2} distance={4} />
+            </group>
+          </>
+        )}
       </group>
     </group>
   );

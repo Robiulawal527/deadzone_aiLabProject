@@ -46,6 +46,41 @@ assert.equal(s.zombies.length, 2);
 s = createMission(1);
 s.pitch = 0.03;
 assert.equal(shoot(s), "kill", "Headshots kill in one hit");
+assert.equal(s.hitMark.amount, 70, "Rifle head damage is shown as a number");
+assert.equal(s.hitMark.headshot, true);
+{
+  // Body te 2 (rifle) / 3 (AK47) guli, matha te 1 guli - exact rules.
+  const khel = createMission(1); // khel = mission
+  const jombi = khel.zombies[0]; // jombi = zombie
+  assert.equal(shoot(khel), "hit");
+  assert.equal(jombi.health, 25);
+  assert.equal(khel.hitMark.headshot, false);
+  advance(khel, 0.3);
+  assert.equal(shoot(khel), "kill", "Rifle needs two body shots");
+  const ak = createMission(1);
+  ak.wave = 3; // final level
+  ak.weapon = "ak47";
+  ak.ammo = 30;
+  const akJombi = ak.zombies[0];
+  assert.equal(shoot(ak), "hit");
+  assert.equal(akJombi.health, 32);
+  advance(ak, 0.15);
+  assert.equal(shoot(ak), "hit");
+  assert.equal(akJombi.health, 4);
+  advance(ak, 0.15);
+  assert.equal(shoot(ak), "kill", "AK47 needs three body shots");
+  const med = createMission(1); // medicate/kill heal feedback
+  med.health = 90;
+  med.zombies.push({ ...med.zombies[0], id: 901, x: 45, z: 45 }); // wave clear na hole KILL heal-i dekha jay
+  med.zombies[0].health = 35;
+  assert.equal(shoot(med), "kill");
+  assert.equal(med.healthChange.kind, "heal");
+  assert.equal(med.healthChange.reason, "KILL");
+  assert.equal(med.healthChange.amount, 4);
+  assert.equal(med.heals, 1);
+  advance(med, 1.1);
+  assert.equal(med.healthChange, null, "Badge expires after its short lifetime");
+}
 s = createMission(1);
 s.pitch = 0.8;
 assert.equal(shoot(s), "miss", "Vertical aim matters");
@@ -104,7 +139,7 @@ s.grace = 0;
 s.zombies = [
   {
     id: 900,
-    x: 15,
+    x: 13,
     z: 6,
     health: 60,
     path: [],
@@ -117,10 +152,13 @@ s.zombies = [
 tick(s, 0.05, idle);
 assert.equal(s.enemyShots, 1, "One clear shot is fired immediately after grace");
 assert.equal(s.damage, 10, "A body hit costs ten health");
+assert.equal(s.healthChange?.kind, "damage", "Health kome dekhar event");
+assert.equal(s.healthChange?.amount, 10);
+assert.equal(s.healthChange?.reason, "RANGED");
 assert.ok(s.enemyTracer, "Incoming fire leaves a visible tracer");
 for (let i = 0; i < 4; i++) tick(s, 0.05, idle);
 assert.equal(s.enemyShots, 1, "Per-enemy cooldown prevents continuous fire");
-for (let i = 0; i < 100; i++) tick(s, 0.05, idle);
+for (let i = 0; i < 160; i++) tick(s, 0.05, idle);
 assert.equal(s.enemyShots, 3, "Two more rounds land once each cooldown finishes");
 assert.equal(s.damage, 40, "Every third landed round is a twenty-point headshot");
 s = createMission(1);

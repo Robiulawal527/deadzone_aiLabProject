@@ -22,6 +22,19 @@ export type Zombie = {
   fireCooldown: number; // Seconds before this agent can fire at the player again.
 };
 
+/** Choto feedback gulo rules-ei thake, renderer shudhu dekhai. */
+export type HealthChange = {
+  amount: number; // koto health kome / bare geche
+  kind: "damage" | "heal"; // damage = lal, heal = sabuj
+  ttl: number; // koto second badge ta dekha jabe
+  reason: string; // kotha theke elo: SUPPLY, WAVE, KILL, MELEE, RANGED
+};
+export type HitMark = {
+  amount: number; // jombi-er health koto kome geche
+  headshot: boolean; // matha te lagle alada label
+  ttl: number; // number ta koto khon thakbe
+};
+
 export type ScoreBreakdown = {
   combat: number; // Base points for body and headshot eliminations.
   combo: number; // Extra points from a short, capped elimination streak.
@@ -36,6 +49,7 @@ export type Mission = {
   stamina: number; // Sprint energy, kept between zero and 100.
   sprintExhausted: boolean; // Holding Shift after exhaustion waits for a useful recovery instead of alternating speed each frame.
   ammo: number; // Rounds currently loaded in the rifle.
+  weapon: WeaponName; // Current firearm; final level upgrades to AK47.
   collected: number; // Number of distinct supply crates already collected.
   kills: number; // Number of eliminated zombies.
   wave: number; // Current wave, from one to REQUIRED_WAVES.
@@ -75,31 +89,74 @@ export type Mission = {
   distance: number; // Actual distance travelled after collision resolution.
   collisions: number; // Frames in which an attempted movement is substantially blocked.
   damage: number; // Cumulative damage taken, independent of later healing.
+  healthChange: HealthChange | null; // Last health up/down event shown in the HUD.
+  healthSeq: number; // Monotonic id, jate ek-i event bar bar na dekha jay.
+  heals: number; // Count of real heal events; audio ei count dekhe cue bajay.
+  hitMark: HitMark | null; // Last landed shot's damage number.
   message: string; // Short feedback displayed by the HUD.
   messageTime: number; // Remaining lifetime of that message.
   phase: "active" | "victory" | "defeat"; // Terminal phases freeze all game rules.
   tracer: { from: number[]; to: number[]; ttl: number } | null; // Short-lived bullet line.
   enemyTracer: { from: number[]; to: number[]; ttl: number } | null; // Short-lived incoming enemy fire.
   enemyShots: number; // Count of real enemy shots, so headshot cadence is earned and explainable.
+  enemyRangedCooldown: number; // Global cooldown for hostile ranged fire.
 };
 
-export const MAGAZINE = 18; // The rifle can hold eighteen rounds.
+export const MAGAZINE = 18; // Default rifle magazine size.
 export const COMBO_SECONDS = 6; // Fast eliminations earn a streak, but waiting safely does not.
 export const REQUIRED_WAVES = 3; // Clearing all three waves is required for extraction.
 const RELOAD_SECONDS = 1.25; // Reloading takes time rather than instantly refilling ammunition.
-const SHOT_INTERVAL = 0.2; // The rifle fires at most five rounds per second.
 const SHOT_RANGE = 55; // Bullets are limited to a finite range in metres.
-const BODY_DAMAGE = 35; // Two body hits defeat a 60-health zombie.
-const HEAD_DAMAGE = 70; // One head hit defeats a 60-health zombie.
 const BODY_HEIGHT = 1.78; // A hit above this height counts as a headshot.
-const ENEMY_RANGE = 12; // Zombies fire only inside twelve metres, outside melee reach.
+
+export type WeaponName = "rifle" | "ak47";
+type WeaponProfile = {
+  name: WeaponName;
+  magazine: number;
+  interval: number;
+  bodyDamage: number;
+  headDamage: number;
+};
+const RIFLE: WeaponProfile = {
+  name: "rifle",
+  magazine: 18,
+  interval: 0.2,
+  bodyDamage: 35,
+  headDamage: 70,
+};
+const AK47: WeaponProfile = {
+  name: "ak47",
+  magazine: 30,
+  interval: 0.1, // Auto fire in the final level.
+  bodyDamage: 28,
+  headDamage: 58,
+};
+export function weaponForWave(wave: number): WeaponProfile {
+  return wave >= REQUIRED_WAVES ? AK47 : RIFLE; // Final level unlocks the AK47.
+}
+const ENEMY_RANGE = 8; // Zombies fire inside eight metres when they can see the player.
 const ENEMY_BODY_DAMAGE = 10; // A landed hostile round costs ten health.
 const ENEMY_HEAD_DAMAGE = 20; // Every third landed hostile round is an aimed head hit.
-const ENEMY_FIRE_COOLDOWN = 2.4; // One agent cannot spam the player with rifle fire.
+const ENEMY_FIRE_COOLDOWN = 3.2; // One agent cannot spam the player with rifle fire.
 const NO_INPUT: Movement = { forward: 0, right: 0, sprint: false, jump: false }; // Safe default for simulations.
 
 function canAct(s: Mission): boolean {
   return s.phase === "active" && s.health > 0; // Dead or completed sessions cannot earn more points.
+}
+
+function badlaoHealth(s: Mission, koto: number, karone: string): void {
+  const age = s.health; // before: ager health
+  s.health = Math.max(0, Math.min(100, s.health + koto)); // 0-100-er moddhe rakha hoy
+  const asol = s.health - age; // asole koto badla geche (cap-er kotha biye)
+  if (asol === 0) return; // full health-e heal na, death-e extra damage na
+  s.healthSeq++;
+  s.healthChange = {
+    amount: Math.abs(asol),
+    kind: asol > 0 ? "heal" : "damage",
+    ttl: 1,
+    reason: karone,
+  };
+  if (asol > 0) s.heals++; // audio shudhu asole pawa heal-e bajbe
 }
 
 export function spawnWave(wave: number, count: number, x = 6, z = 6): Zombie[] {
@@ -153,7 +210,8 @@ export function createMission(count = 3): Mission {
     health: 100, // Begin with full health.
     stamina: 100, // Begin with full sprint energy.
     sprintExhausted: false, // A new mission starts with sprinting available.
-    ammo: MAGAZINE, // Equip a loaded rifle.
+    ammo: RIFLE.magazine, // Equip a loaded rifle.
+    weapon: "rifle", // Final level upgrades this to an AK47.
     collected: 0, // No supplies are collected at the start.
     kills: 0, // Reset the elimination counter.
     wave: 1, // Begin with the first wave.
@@ -200,12 +258,17 @@ export function createMission(count = 3): Mission {
     distance: 0, // No actual movement has occurred yet.
     collisions: 0, // No blocked movement has occurred yet.
     damage: 0, // No cumulative damage has occurred yet.
+    healthChange: null, // Age health change nei, tai kono badge dekha jabe na.
+    healthSeq: 0, // Prothom event-er id 1 hobe.
+    heals: 0, // Prothom heal-e audio cue bajbe.
+    hitMark: null, // Age kono guli lag ei.
     message: "Collect the marked supply crates. Clear three waves.", // Explain the opening objective.
     messageTime: 6, // Keep the opening objective visible briefly.
     phase: "active", // The controller still waits for Start before calling tick.
     tracer: null, // There is no bullet effect before the first shot.
     enemyTracer: null, // No incoming round exists before an enemy fires.
     enemyShots: 0, // No hostile shot has occurred at the start of a run.
+    enemyRangedCooldown: 0,
   };
 }
 
@@ -243,9 +306,11 @@ function awardWaveClear(
   const points = 200 + s.wave * 100; // Later waves earn 300, 400 and 500 points respectively.
   s.waveCleared = s.wave; // Record the award before any later frame can check it again.
   addPoints(s, "waves", points); // Keep clear rewards separate from elimination points.
-  s.ammo = MAGAZINE;
+  const weapon = weaponForWave(s.wave);
+  s.weapon = weapon.name;
+  s.ammo = weapon.magazine;
   s.reloading = 0; // A clear wave gives the player a ready weapon immediately.
-  s.health = Math.min(100, s.health + 15); // Every wave, including the final one, restores bounded health.
+  badlaoHealth(s, 15, "WAVE"); // Every wave, including the final one, restores bounded health.
   showReward(
     s,
     killPoints > 0
@@ -297,13 +362,14 @@ export function missionSummary(s: Mission) {
 }
 
 export function reload(s: Mission): boolean {
-  if (!canAct(s) || s.reloading > 0 || s.ammo >= MAGAZINE) return false; // Ignore invalid or redundant reloads.
+  const weapon = weaponForWave(s.wave);
+  if (!canAct(s) || s.reloading > 0 || s.ammo >= weapon.magazine) return false; // Ignore invalid or redundant reloads.
   s.reloading = RELOAD_SECONDS; // Start a timed reload; ammunition is not available yet.
   notify(s, "Reloading…"); // Explain why firing is temporarily blocked.
   return true; // Let the controller play the reload sound once.
 }
 
-function clearLine(fromX: number, fromZ: number, toX: number, toZ: number): boolean {
+export function clearLine(fromX: number, fromZ: number, toX: number, toZ: number): boolean {
   const span = Math.hypot(toX - fromX, toZ - fromZ); // Sample the same straight line the tracer draws.
   if (!Number.isFinite(span) || span <= 0) return false; // A degenerate ray cannot represent a real shot.
   const steps = Math.ceil(span / 0.15); // Match the player's fine ray sampling so walls block both directions.
@@ -419,7 +485,7 @@ export function shoot(
   }
   s.ammo--; // Every real shot consumes one round, even if it misses.
   s.shotsFired++; // Track only a real emitted shot for the accuracy statistic.
-  s.cooldown = SHOT_INTERVAL; // Start the delay before the next shot.
+  s.cooldown = weaponForWave(s.wave).interval; // AK47 fires faster in the final level.
   s.recoil = 1; // Trigger the weapon's recoil animation.
   const direction = [
     -Math.sin(s.yaw) * Math.cos(s.pitch),
@@ -468,7 +534,10 @@ export function shoot(
   if (!target) return "miss"; // The round is spent but no enemy takes damage.
   s.shotsHit++; // A wall-blocked or missed round never reaches this line.
   const headshot = s.y + direction[1] * best > BODY_HEIGHT; // The intersection height determines head versus body damage.
-  target.health -= headshot ? HEAD_DAMAGE : BODY_DAMAGE; // Apply one clearly documented damage value.
+  const weapon = weaponForWave(s.wave);
+  const khoti = headshot ? weapon.headDamage : weapon.bodyDamage; // body 35/28, head 70/58: 2-3 body ba 1 head-e foul.
+  target.health -= khoti; // Apply the active weapon's documented damage.
+  s.hitMark = { amount: khoti, headshot, ttl: 0.7 }; // Damage number ta HUD-e dekha jabe.
   target.hurt = 0.22; // Flash the enemy to confirm the hit visually.
   s.hit = 0.2; // Flash the crosshair hit marker as separate feedback.
   if (target.health > 0) return "hit"; // A living enemy remains available for the second shot.
@@ -488,7 +557,7 @@ export function shoot(
   const clearingWave = canAct(s) && s.zombies.length === 0 && s.waveCleared < s.wave; // Detect the final kill before another reward overwrites it.
   if (!clearingWave)
     showReward(s, killLabel, basePoints + comboPoints); // Ordinary kills keep their immediate feedback.
-  s.health = Math.min(100, s.health + 4); // Small healing rewards successful combat without exceeding full health.
+  badlaoHealth(s, 4, "KILL"); // Small healing rewards successful combat without exceeding full health.
   notify(
     s,
     headshot
@@ -547,9 +616,10 @@ export function interact(s: Mission): boolean {
     s.collected = s.picked.length; // Keep the objective count consistent with distinct collected indices.
     addPoints(s, "supplies", 150); // Award the documented distinct-crate score.
     showReward(s, "SUPPLY SECURED", 150); // Give exploration an immediate positive reward too.
-    s.health = Math.min(100, s.health + 25); // Restore health without exceeding the maximum.
-    s.ammo = Math.min(MAGAZINE, s.ammo + 6); // A crate also tops up the rifle, bounded by magazine capacity.
-    if (s.ammo === MAGAZINE) s.reloading = 0; // A full magazine makes an in-progress reload pointless.
+    badlaoHealth(s, 25, "SUPPLY"); // Restore health without exceeding the maximum.
+    const weapon = weaponForWave(s.wave);
+    s.ammo = Math.min(weapon.magazine, s.ammo + 6); // A crate tops up the active weapon, bounded by magazine capacity.
+    if (s.ammo === weapon.magazine) s.reloading = 0; // A full magazine makes an in-progress reload pointless.
     notify(s, "SUPPLY SECURED · +25 HEALTH · +6 ROUNDS"); // Confirm both restored resources.
     return true; // The caller may play pickup audio.
   }
@@ -598,6 +668,7 @@ export function tick(
     "recoil",
     "damageFlash",
     "attackCooldown",
+    "enemyRangedCooldown",
     "messageTime",
     "grace",
     "comboTime",
@@ -615,12 +686,24 @@ export function tick(
     s.enemyTracer.ttl -= dt; // Incoming fire has the same finite lifetime as the player's shot.
     if (s.enemyTracer.ttl <= 0) s.enemyTracer = null; // No stale hostile line survives a pause or a quiet frame.
   }
+  if (s.healthChange) {
+    // Health up/down badge ta kichu khon por nijei chole jay.
+    s.healthChange.ttl = Math.max(0, s.healthChange.ttl - dt);
+    if (s.healthChange.ttl === 0) s.healthChange = null;
+  }
+  if (s.hitMark) {
+    // Guli-er damage number-o same rule-e expire hoy.
+    s.hitMark.ttl = Math.max(0, s.hitMark.ttl - dt);
+    if (s.hitMark.ttl === 0) s.hitMark = null;
+  }
   if (s.reloading > 0) {
     // Ammunition must remain unavailable throughout the reload.
     s.reloading = Math.max(0, s.reloading - dt); // Count the reload timer down safely.
     if (s.reloading === 0) {
-      s.ammo = MAGAZINE;
-      notify(s, "Weapon ready");
+      const weapon = weaponForWave(s.wave);
+      s.ammo = weapon.magazine;
+      s.weapon = weapon.name;
+      notify(s, s.weapon === "ak47" ? "AK47 ready" : "Weapon ready");
     } // Refill exactly when the timed reload completes.
   }
   const forward = Number.isFinite(input.forward)
@@ -699,7 +782,7 @@ export function tick(
     const reach = Math.hypot(zombie.x - s.x, zombie.z - s.z); // One measured distance decides melee or rifle fire.
     if (reach < 1.4 && s.attackCooldown === 0) {
       // A nearby agent may attack after the shared cooldown.
-      s.health = Math.max(0, s.health - 9); // Damage cannot make the health bar negative.
+      badlaoHealth(s, -9, "MELEE"); // Damage cannot make the health bar negative.
       s.damage += 9; // Record cumulative damage before any future healing.
       s.attackCooldown = 0.9; // Avoid applying one attack per enemy per rendering frame.
       s.damageFlash = 0.4; // Show directional-independent damage feedback.
@@ -709,7 +792,7 @@ export function tick(
     } else if (
       reach >= 1.4 &&
       reach <= ENEMY_RANGE &&
-      s.attackCooldown === 0 &&
+      s.enemyRangedCooldown === 0 &&
       zombie.fireCooldown === 0 &&
       clearLine(zombie.x, zombie.z, s.x, s.z)
     ) {
@@ -717,9 +800,9 @@ export function tick(
       s.enemyShots++; // Count only real emitted hostile rounds.
       const headshot = s.enemyShots % 3 === 0; // Every third landed shot is an aimed head hit.
       const hitDamage = headshot ? ENEMY_HEAD_DAMAGE : ENEMY_BODY_DAMAGE; // Ten normally, twenty occasionally.
-      s.health = Math.max(0, s.health - hitDamage); // Damage cannot make the health bar negative.
+      badlaoHealth(s, -hitDamage, "RANGED"); // Damage cannot make the health bar negative.
       s.damage += hitDamage; // Record cumulative damage before any future healing.
-      s.attackCooldown = 0.9; // The shared cooldown still limits simultaneous hits.
+      s.enemyRangedCooldown = 1.6; // Global ranged cooldown keeps incoming fire readable.
       s.damageFlash = 0.4; // Show the same damage overlay as a melee strike.
       s.combo = 0;
       s.comboTime = 0; // Taking a hit ends the streak without removing already earned points.
@@ -747,9 +830,16 @@ export function tick(
       s.zombies = spawnWave(s.wave, count, s.x, s.z); // Create a persistent new agent array.
       s.waveDelay = 0; // Reset the countdown for a later wave.
       s.grace = 2; // Give the player two safe seconds to orient.
-      s.ammo = MAGAZINE; // Clearing a wave replenishes the loaded magazine.
+      const weapon = weaponForWave(s.wave);
+      s.weapon = weapon.name;
+      s.ammo = weapon.magazine; // Clearing a wave replenishes the loaded magazine.
       s.reloading = 0; // A completed wave refill also cancels an unfinished manual reload.
-      notify(s, `WAVE ${s.wave} · weapon ready · keep moving`); // Health was already awarded once on the clear, not twice at the next spawn.
+      notify(
+        s,
+        s.weapon === "ak47"
+          ? `WAVE ${s.wave} · AK47 ready · full auto`
+          : `WAVE ${s.wave} · weapon ready · keep moving`,
+      ); // Health was already awarded once on the clear, not twice at the next spawn.
     }
   }
 }

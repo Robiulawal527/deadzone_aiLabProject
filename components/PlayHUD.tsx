@@ -297,6 +297,16 @@ function MissionDebrief() {
 export default function PlayHUD() {
   const s = useGame();
   const [captureError, setCaptureError] = useState("");
+  const [ghostHealth, setGhostHealth] = useState(s.health); // ager health: damage-er trail ta dekhar jonno
+  useEffect(() => {
+    // Heal-e trail ta shabba shobuj bar-er sathe chole asbe; damage-e ek-tu pechone thakbe.
+    if (s.health >= ghostHealth) {
+      setGhostHealth(s.health);
+      return;
+    }
+    const lag = setTimeout(() => setGhostHealth(s.health), 280);
+    return () => clearTimeout(lag);
+  }, [s.health, ghostHealth]);
   const target = interaction(s); // The prompt appears only when an interaction is actually in range.
   const ended = s.screen === "victory" || s.screen === "defeat";
   const paused = s.screen === "pause";
@@ -448,8 +458,31 @@ export default function PlayHUD() {
         <i />
         {s.hit > 0 && <b>×</b>}
       </div>
+      {s.hitMark && s.playing && (
+        <div
+          key={s.shotsHit}
+          className={`hit-number ${s.hitMark.headshot ? "head" : ""}`}
+          aria-hidden="true"
+        >
+          <b>−{s.hitMark.amount}</b>
+          <small>{s.hitMark.headshot ? "HEADSHOT" : "BODY"}</small>
+        </div>
+      )}
       {s.damageFlash > 0 && (
         <div className="hurt-overlay" style={{ opacity: s.damageFlash * 2 }} />
+      )}
+      {s.healthChange && s.playing && (
+        <div
+          key={s.healthSeq}
+          className={`health-pop ${s.healthChange.kind}`}
+          role="status"
+        >
+          <b>
+            {s.healthChange.kind === "heal" ? "+" : "−"}
+            {Math.round(s.healthChange.amount)} HP
+          </b>
+          <small>{s.healthChange.reason}</small>
+        </div>
       )}
       {s.messageTime > 0 && s.rewardTime <= 0 && s.playing && (
         <div className="combat-toast" role="status">
@@ -519,6 +552,15 @@ export default function PlayHUD() {
                 background: s.health < 30 ? "#ff7f66" : "#b4f682",
               }}
             />
+            {ghostHealth > s.health && (
+              <i
+                className="health-trail"
+                style={{
+                  left: `${s.health}%`,
+                  width: `${ghostHealth - s.health}%`,
+                }}
+              />
+            )}
           </div>
           <div
             className="stamina-track"

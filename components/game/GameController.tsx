@@ -9,7 +9,13 @@ import {
   createPursuitBatch,
   ZOMBIE_REPLAN_INTERVAL,
 } from "@/lib/zombie-pursuit"; // Keep zombie-to-player endpoint and result rules readable outside the renderer.
-import { interact, reload, shoot, tick } from "@/lib/simulation"; // Pure rules are separately tested without WebGL.
+import {
+  interact,
+  reload,
+  shoot,
+  tick,
+  clearLine,
+} from "@/lib/simulation"; // Pure rules are separately tested without WebGL; clearLine gives the "dekha matroi" sight check.
 import { weaponSound } from "@/lib/audio"; // Audio is optional and procedurally synthesized.
 import { appendGameplay, completeGameplay } from "@/lib/persistence"; // Consent and session ownership govern local data.
 
@@ -188,30 +194,38 @@ export default function GameController() {
       planning.current = true;
       lastPlan.current = state.elapsed; // Stagger requests instead of searching every frame.
       const runId = state.runId; // Associate this response with one mission instance.
-      const batch = createPursuitBatch(state.zombies, cell(state.x, state.z)); // প্রতিটি জম্বির শুরু থেকে খেলোয়াড়ের বর্তমান ঘরকে লক্ষ্য ধরে অনুরোধ বানাই।
-      paths(grid, batch.requests, state.algorithm) // নির্বাচিত অ্যালগরিদম দিয়ে Python-কে পথ বের করতে বলি।
-        .then((results) => {
-          const current = useGame.getState(); // The player may have restarted while Python was working.
-          if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
-          applyPursuitResults(batch, current.zombies, results); // ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই।
-          current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
-        })
-        .catch(() => {
-          if (!alive.current || useGame.getState().runId !== runId) return; // Ignore failures belonging to an abandoned scene.
-          keys.current.clear();
-          look.current = { x: 0, y: 0 };
-          pointer.current.down = false; // Failed AI must not leave movement or fire held in the briefing.
-          useGame.getState().set({
-            aiStatus: "Python unavailable · retry AI before playing",
-            playing: false,
-            vx: 0,
-            vz: 0,
-          }); // Freeze the real game until a deliberate retry succeeds.
-          if (document.pointerLockElement) document.exitPointerLock(); // Return the cursor so Retry remains usable.
-        })
-        .finally(() => {
-          planning.current = false;
-        }); // Always release the outstanding-batch guard.
+      // Dekha matroi: যে জম্বি খেলোয়াড়কে দেখতে পায়, শুধু তার জন্যই নতুন পথ চাই।
+      const dekhaJombi = state.zombies.filter((zombie) =>
+        clearLine(zombie.x, zombie.z, state.x, state.z),
+      );
+      const batch = createPursuitBatch(dekhaJombi, cell(state.x, state.z)); // দেখা জম্বিগুলোর শুরু থেকে খেলোয়াড়ের ঘরকে লক্ষ্য ধরে ব্যাচ বানাই।
+      if (!batch.agents.length) {
+        planning.current = false; // কেউ দেখছে না তাই Python-কে ডাকার দরকার নেই।
+      } else {
+        paths(grid, batch.requests, "astar") // gameplay-এ সবসময় A*: weighted shortest-cost path.
+          .then((results) => {
+            const current = useGame.getState(); // The player may have restarted while Python was working.
+            if (!alive.current || current.runId !== runId) return; // Reject responses for an old scene or run.
+            applyPursuitResults(batch, current.zombies, results); // ফল এখনও উপযুক্ত হলে সঠিক জম্বির পথে বসাই।
+            current.set({ aiStatus: "Python AI online" }); // The briefing can now offer an honest ready state.
+          })
+          .catch(() => {
+            if (!alive.current || useGame.getState().runId !== runId) return; // Ignore failures belonging to an abandoned scene.
+            keys.current.clear();
+            look.current = { x: 0, y: 0 };
+            pointer.current.down = false; // Failed AI must not leave movement or fire held in the briefing.
+            useGame.getState().set({
+              aiStatus: "Python unavailable · retry AI before playing",
+              playing: false,
+              vx: 0,
+              vz: 0,
+            }); // Freeze the real game until a deliberate retry succeeds.
+            if (document.pointerLockElement) document.exitPointerLock(); // Return the cursor so Retry remains usable.
+          })
+          .finally(() => {
+            planning.current = false;
+          }); // Always release the outstanding-batch guard.
+      }
     }
     const playerStart = cell(state.x, state.z);
     const playerRouteKey = `${state.runId}:${state.algorithm}:${playerStart[0]},${playerStart[1]}`;
